@@ -1,0 +1,5 @@
+@model MaintenancePage
+@{ ViewData["Title"] = "Новий запис обслуговування"; }
+<p class="small"><a class="link" asp-action="Maintenance">← До журналу</a></p>
+<div class="page-head" style="margin-top:10px"><div><p class="eyebrow">UC-18</p><h1>Новий запис обслуговування</h1></div></div>
+<partial name="_MaintForm" model="Model" />

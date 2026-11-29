@@ -1,0 +1,33 @@
+@model FormPage<VehicleFormViewModel>
+@{ ViewData["Title"] = Model.IsEdit ? "Редагування транспорту" : "Новий транспорт"; }
+<p class="small"><a class="link" asp-action="Vehicles">← До транспорту</a></p>
+<div class="page-head" style="margin-top:10px"><div><p class="eyebrow">UC-12</p><h1>@ViewData["Title"]</h1></div></div>
+<section class="card" style="max-width:760px">
+<form asp-action="VehicleSave" method="post" novalidate>
+    <div asp-validation-summary="All" class="validation-summary-errors"></div>
+    <input type="hidden" asp-for="Form.VehicleId" />
+    <div class="form-grid">
+        <div class="field"><label asp-for="Form.RegistrationNumber"></label><input asp-for="Form.RegistrationNumber" placeholder="KY-SCOOT-025" /><span asp-validation-for="Form.RegistrationNumber" class="field-validation-error"></span></div>
+        <div class="field"><label asp-for="Form.TypeId"></label>
+            <select asp-for="Form.TypeId" asp-items='Model.Types.Select(t => new SelectListItem(t.TypeName, t.TypeId.ToString()))'><option value="">— оберіть —</option></select>
+            <span asp-validation-for="Form.TypeId" class="field-validation-error"></span></div>
+        <div class="field"><label asp-for="Form.Status"></label><select asp-for="Form.Status" asp-items='Ui.Items("vehicle", St.Vehicle)'></select><span asp-validation-for="Form.Status" class="field-validation-error"></span></div>
+        <div class="field"><label asp-for="Form.TechnicalCondition"></label><select asp-for="Form.TechnicalCondition" asp-items='Ui.Items("cond", St.Condition)'></select></div>
+        <div class="field"><label asp-for="Form.Latitude"></label><input asp-for="Form.Latitude" type="number" step="0.000001" /><span asp-validation-for="Form.Latitude" class="field-validation-error"></span></div>
+        <div class="field"><label asp-for="Form.Longitude"></label><input asp-for="Form.Longitude" type="number" step="0.000001" /><span asp-validation-for="Form.Longitude" class="field-validation-error"></span></div>
+        <div class="field"><label asp-for="Form.BatteryLevel"></label><input asp-for="Form.BatteryLevel" type="number" min="0" max="100" /><span class="tiny muted">Для звичайного велосипеда заряд не зберігається.</span><span asp-validation-for="Form.BatteryLevel" class="field-validation-error"></span></div>
+    </div>
+    <p class="tiny muted" style="margin-bottom:16px">Координати — обидві або жодної. Вони демонстраційні; значення оновлюється вручну.</p>
+    <div class="row">
+        <button class="btn btn-dark" type="submit">Зберегти</button>
+        <a class="btn btn-ghost" asp-action="Vehicles">Скасувати</a>
+    </div>
+</form>
+@if (Model.IsEdit)
+{
+    <hr style="border:0;border-top:1px solid var(--line);margin:24px 0" />
+    <form asp-action="VehicleDelete" method="post"><input type="hidden" name="id" value="@Model.Form.VehicleId" />
+        <button class="btn btn-danger" type="submit" data-confirm="Видалити транспорт? Це можливо лише за відсутності історичних записів.">Видалити транспорт</button>
+        <span class="tiny muted" style="margin-left:10px">Недоступне, якщо є бронювання, поїздки чи обслуговування.</span></form>
+}
+</section>

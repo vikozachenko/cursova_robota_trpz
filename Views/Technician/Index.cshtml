@@ -1,0 +1,18 @@
+@model TechnicianDashboardViewModel
+@{ ViewData["Title"] = "Технічна панель"; }
+<div class="page-head"><div><p class="eyebrow">Працівник ТО</p><h1>Технічна панель</h1></div><a class="btn btn-dark" asp-action="Create">Новий запис</a></div>
+<div class="grid-2">
+    <section class="card"><h3>Потребують уваги (@Model.Attention.Count)</h3>
+        <p class="tiny muted" style="margin-bottom:10px">Несправні, з потребою в огляді або заряд нижче @Model.Threshold%.</p>
+        @if (!Model.Attention.Any()) {<p class="muted small">Усе в нормі.</p>} else {
+        <table class="table"><thead><tr><th>Транспорт</th><th>Заряд</th><th>Стан</th><th>Координати оновлено</th><th></th></tr></thead><tbody>
+        @foreach (var v in Model.Attention) {<tr><td><b>@v.RegistrationNumber</b><div class="tiny muted">@v.VehicleType.TypeName</div></td><td>@Ui.Battery(v.BatteryLevel)</td><td>@Ui.Badge("cond", v.TechnicalCondition)</td><td class="small">@Ui.Dt(v.LocationUpdatedAt)</td>
+            <td class="num"><a class="btn btn-outline btn-sm" asp-action="Create" asp-route-vehicleId="@v.VehicleId">Обслужити</a></td></tr>}</tbody></table>}
+    </section>
+    <section class="card"><h3>Відкриті роботи (@Model.InProgress.Count)</h3>
+        @if (!Model.InProgress.Any()) {<p class="muted small">Відкритих робіт немає.</p>} else {
+        <table class="table"><thead><tr><th>Транспорт</th><th>Роботи</th><th>Статус</th><th></th></tr></thead><tbody>
+        @foreach (var m in Model.InProgress) {<tr><td><b>@m.Vehicle.RegistrationNumber</b></td><td class="small">@Ui.Label("work", m.WorkType)</td><td>@Ui.Badge("maint", m.Status)</td>
+            <td class="num"><a class="btn btn-outline btn-sm" asp-action="Edit" asp-route-id="@m.MaintenanceId">Відкрити</a></td></tr>}</tbody></table>}
+    </section>
+</div>

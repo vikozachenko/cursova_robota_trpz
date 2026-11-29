@@ -1,0 +1,75 @@
+@{
+    var ctl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string On(string c, string? a = null) => ctl == c && (a == null || act == a) ? "active" : "";
+    bool admin = User.IsInRole(RoleNames.Administrator), oper = User.IsInRole(RoleNames.Operator), tech = User.IsInRole(RoleNames.Technician);
+    var roleLabel = Ui.Label("role", User.RoleName());
+}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <title>@(ViewData["Title"] ?? "Панель") · MOBI</title>
+    <partial name="_Head" />
+</head>
+<body>
+<div class="shell">
+    <aside class="sidebar sidebar-dark">
+        <div><a class="logo" asp-controller="Home" asp-action="Index"><i></i>MOBI</a><span class="role-tag">@roleLabel</span></div>
+        <nav aria-label="Панель керування">
+            @if (admin)
+            {
+                <a class="@On("Admin", "Index")" asp-controller="Admin" asp-action="Index">Огляд</a>
+                <div class="navgroup">Керування</div>
+                <a class="@On("Admin", "Users")" asp-controller="Admin" asp-action="Users">Користувачі</a>
+                <a class="@On("Admin", "Roles")" asp-controller="Admin" asp-action="Roles">Ролі</a>
+                <a class="@On("Admin", "Vehicles")" asp-controller="Admin" asp-action="Vehicles">Транспорт</a>
+                <a class="@On("Admin", "VehicleTypes")" asp-controller="Admin" asp-action="VehicleTypes">Типи транспорту</a>
+                <a class="@On("Admin", "Tariffs")" asp-controller="Admin" asp-action="Tariffs">Тарифи</a>
+                <a class="@On("Admin", "Zones")" asp-controller="Admin" asp-action="Zones">Зони</a>
+                <div class="navgroup">Операції</div>
+                <a class="@On("Operator", "Map")" asp-controller="Operator" asp-action="Map">Карта парку</a>
+                <a class="@On("Operator", "Bookings")" asp-controller="Operator" asp-action="Bookings">Бронювання</a>
+                <a class="@On("Operator", "Trips")" asp-controller="Operator" asp-action="Trips">Поїздки</a>
+                <a class="@On("Operator", "Payments")" asp-controller="Operator" asp-action="Payments">Платежі</a>
+                <a class="@On("Technician", "Maintenance")" asp-controller="Technician" asp-action="Maintenance">Обслуговування</a>
+                <a class="@On("Operator", "Search")" asp-controller="Operator" asp-action="Search">Пошук</a>
+                <a class="@On("Statistics")" asp-controller="Statistics" asp-action="Index">Статистика</a>
+                <a class="@On("Admin", "AuditLogs")" asp-controller="Admin" asp-action="AuditLogs">Журнал аудиту</a>
+            }
+            else if (oper)
+            {
+                <a class="@On("Operator", "Index")" asp-controller="Operator" asp-action="Index">Огляд</a>
+                <a class="@On("Operator", "Map")" asp-controller="Operator" asp-action="Map">Карта парку</a>
+                <a class="@On("Operator", "Vehicles")" asp-controller="Operator" asp-action="Vehicles">Транспорт</a>
+                <a class="@On("Operator", "Bookings")" asp-controller="Operator" asp-action="Bookings">Бронювання</a>
+                <a class="@On("Operator", "Trips")" asp-controller="Operator" asp-action="Trips" asp-route-status="active">Активні поїздки</a>
+                <a class="@On("Operator", "Payments")" asp-controller="Operator" asp-action="Payments">Платежі</a>
+                <a class="@On("Technician", "Maintenance")" asp-controller="Technician" asp-action="Maintenance">Обслуговування</a>
+                <a class="@On("Operator", "Search")" asp-controller="Operator" asp-action="Search">Пошук</a>
+                <a class="@On("Statistics")" asp-controller="Statistics" asp-action="Index">Звіти</a>
+            }
+            else if (tech)
+            {
+                <a class="@On("Technician", "Index")" asp-controller="Technician" asp-action="Index">Потребує уваги</a>
+                <a class="@On("Technician", "Vehicles")" asp-controller="Technician" asp-action="Vehicles">Транспорт</a>
+                <a class="@On("Technician", "Maintenance")" asp-controller="Technician" asp-action="Maintenance">Історія робіт</a>
+                <a class="@On("Technician", "Create")" asp-controller="Technician" asp-action="Create">Новий запис</a>
+            }
+            <div class="navgroup">Обліковий запис</div>
+            <a class="@On("Profile")" asp-controller="Profile" asp-action="Index">Профіль</a>
+        </nav>
+        <div class="me">@User.Identity?.Name<br />
+            <form asp-controller="Account" asp-action="Logout" method="post"><button class="linkbtn" type="submit">Вийти</button></form>
+        </div>
+    </aside>
+    <main class="main staff">
+        <partial name="_Flash" />
+        @RenderBody()
+    </main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="~/js/map.js" asp-append-version="true"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

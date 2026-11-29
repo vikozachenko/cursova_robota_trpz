@@ -1,0 +1,33 @@
+@model OperatorDashboardViewModel
+@{ ViewData["Title"] = "Оперативний огляд"; }
+<div class="page-head"><div><p class="eyebrow">Оператор</p><h1>Оперативний огляд</h1></div>
+    <div class="row"><a class="btn btn-dark" asp-action="Map">Карта парку</a><a class="btn btn-outline" asp-action="Search">Пошук</a></div></div>
+<div class="grid-kpi" style="margin-bottom:20px">
+    <div class="kpi"><b>@Model.Total</b><span>одиниць транспорту</span></div>
+    @foreach (var s in St.Vehicle) { <div class="kpi @(s == "available" ? "kpi-lime" : "")"><b>@(Model.Fleet.TryGetValue(s, out var c) ? c : 0)</b><span>@Ui.Label("vehicle", s).ToLower()</span></div> }
+    <div class="kpi"><b>@Model.LowBattery</b><span>заряд нижче @Model.Threshold%</span></div>
+    <div class="kpi"><b>@Model.Faulty</b><span>несправних</span></div>
+    <div class="kpi kpi-dark"><b>@Ui.Money(Model.Revenue)</b><span>дохід (успішні платежі)</span></div>
+</div>
+<div class="grid-2" style="margin-bottom:16px">
+    <section class="card"><div class="row between" style="margin-bottom:12px"><h3 style="margin:0">Активні бронювання (@Model.ActiveBookings.Count)</h3><a class="link" asp-action="Bookings" asp-route-status="active">Усі</a></div>
+        @if (!Model.ActiveBookings.Any()) {<p class="muted small">Активних бронювань немає.</p>} else {
+        <table class="table"><thead><tr><th>Транспорт</th><th>Клієнт</th><th>До</th></tr></thead><tbody>
+        @foreach (var b in Model.ActiveBookings.Take(8)) {<tr><td><b>@b.Vehicle.RegistrationNumber</b></td><td class="small">@b.User.FullName</td><td>@Ui.Time(b.ExpirationTime)</td></tr>}</tbody></table>}
+    </section>
+    <section class="card"><div class="row between" style="margin-bottom:12px"><h3 style="margin:0">Активні поїздки (@Model.ActiveTrips.Count)</h3><a class="link" asp-action="Trips" asp-route-status="active">Усі</a></div>
+        @if (!Model.ActiveTrips.Any()) {<p class="muted small">Активних поїздок немає.</p>} else {
+        <table class="table"><thead><tr><th>Транспорт</th><th>Клієнт</th><th>Початок</th></tr></thead><tbody>
+        @foreach (var t in Model.ActiveTrips.Take(8)) {<tr><td><b>@t.Booking.Vehicle.RegistrationNumber</b></td><td class="small">@t.Booking.User.FullName</td><td>@Ui.Time(t.StartTime)</td></tr>}</tbody></table>}
+    </section>
+</div>
+<section class="card" style="margin-bottom:16px"><div class="row between" style="margin-bottom:12px"><h3 style="margin:0">Потребують уваги (@Model.Attention.Count)</h3><a class="link" asp-action="Vehicles">Увесь транспорт</a></div>
+    @if (!Model.Attention.Any()) {<p class="muted small">Транспорт у порядку: несправних і розряджених немає.</p>} else {
+    <table class="table"><thead><tr><th>Транспорт</th><th>Тип</th><th>Стан</th><th>Заряд</th><th>Статус</th></tr></thead><tbody>
+    @foreach (var v in Model.Attention) {<tr><td><a class="link" asp-controller="Vehicle" asp-action="Details" asp-route-id="@v.VehicleId"><b>@v.RegistrationNumber</b></a></td><td class="small">@v.VehicleType.TypeName</td><td>@Ui.Badge("cond", v.TechnicalCondition)</td><td>@Ui.Battery(v.BatteryLevel)@(v.BatteryLevel != null && v.BatteryLevel < Model.Threshold ? " ⚠" : "")</td><td>@Ui.Badge("vehicle", v.Status)</td></tr>}</tbody></table>}
+</section>
+<section class="card"><div class="row between" style="margin-bottom:12px"><h3 style="margin:0">Невдалі платежі (@Model.FailedPayments.Count)</h3><a class="link" asp-action="Payments" asp-route-status="failed">Усі</a></div>
+    @if (!Model.FailedPayments.Any()) {<p class="muted small">Невдалих платежів немає.</p>} else {
+    <table class="table"><thead><tr><th>Дата</th><th>Поїздка</th><th>Клієнт</th><th class="num">Сума</th></tr></thead><tbody>
+    @foreach (var p in Model.FailedPayments.Take(8)) {<tr><td>@Ui.Dt(p.PaymentDate)</td><td>#@p.TripId</td><td class="small">@p.Trip.Booking.User.FullName</td><td class="num">@Ui.Money(p.Amount)</td></tr>}</tbody></table>}
+</section>

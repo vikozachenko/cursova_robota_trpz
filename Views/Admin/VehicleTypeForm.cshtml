@@ -1,0 +1,13 @@
+@model FormPage<VehicleTypeFormViewModel>
+@{ ViewData["Title"] = Model.IsEdit ? "Редагування типу" : "Новий тип"; }
+<p class="small"><a class="link" asp-action="VehicleTypes">← До типів</a></p>
+<div class="page-head" style="margin-top:10px"><div><h1>@ViewData["Title"]</h1></div></div>
+<section class="card" style="max-width:600px">
+<form asp-action="VehicleTypeSave" method="post" novalidate>
+    <div asp-validation-summary="All" class="validation-summary-errors"></div>
+    <input type="hidden" asp-for="Form.TypeId" />
+    <div class="field"><label asp-for="Form.TypeName"></label><input asp-for="Form.TypeName" /><span asp-validation-for="Form.TypeName" class="field-validation-error"></span></div>
+    <div class="field"><label asp-for="Form.Description"></label><input asp-for="Form.Description" /></div>
+    <p class="tiny muted" style="margin-bottom:14px">Підказка: заряд зберігається лише для типів, у назві яких є «електро».</p>
+    <button class="btn btn-dark" type="submit">Зберегти</button>
+</form></section>

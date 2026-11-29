@@ -1,0 +1,21 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Реєстрація"; }
+<div class="auth" style="max-width:560px">
+    <div class="card">
+        <p class="eyebrow">MOBI</p>
+        <h1 style="font-size:34px;margin-bottom:22px">Реєстрація</h1>
+        <form asp-action="Register" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+            <div class="form-grid">
+                <div class="field"><label asp-for="FirstName"></label><input asp-for="FirstName" autocomplete="given-name" /><span asp-validation-for="FirstName" class="field-validation-error"></span></div>
+                <div class="field"><label asp-for="LastName"></label><input asp-for="LastName" autocomplete="family-name" /><span asp-validation-for="LastName" class="field-validation-error"></span></div>
+            </div>
+            <div class="field"><label asp-for="Email"></label><input asp-for="Email" type="email" autocomplete="email" /><span asp-validation-for="Email" class="field-validation-error"></span></div>
+            <div class="field"><label asp-for="Phone"></label><input asp-for="Phone" type="tel" placeholder="+380501234567" autocomplete="tel" /><span asp-validation-for="Phone" class="field-validation-error"></span></div>
+            <div class="field"><label asp-for="Password"></label><input asp-for="Password" autocomplete="new-password" /><span class="tiny muted">Щонайменше 8 символів, літери та цифри.</span><span asp-validation-for="Password" class="field-validation-error"></span></div>
+            <div class="field"><label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="field-validation-error"></span></div>
+            <button class="btn btn-dark btn-block" type="submit">Створити обліковий запис</button>
+        </form>
+        <p class="small muted" style="margin-top:18px">Уже зареєстровані? <a class="link" asp-action="Login">Увійти</a></p>
+    </div>
+</div>

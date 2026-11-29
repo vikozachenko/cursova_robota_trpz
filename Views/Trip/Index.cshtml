@@ -1,0 +1,20 @@
+@model List<Trip>
+@{ ViewData["Title"] = "Мої поїздки"; }
+<div class="page-head"><div><p class="eyebrow">Історія</p><h1>Мої поїздки</h1></div></div>
+@if (!Model.Any())
+{
+    <div class="card empty"><b>Поїздок ще немає</b>Після першої поїздки вона з’явиться тут.</div>
+}
+else
+{
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>Дата</th><th>Транспорт</th><th>Початок</th><th>Завершення</th><th>Тривалість</th><th>Тариф</th><th class="num">Вартість</th><th>Статус</th><th>Оплата</th><th></th></tr></thead>
+        <tbody>@foreach (var t in Model) {
+            var paid = t.Payments.Any(p => p.PaymentStatus == "successful");
+            <tr><td>@Ui.ToLocal(t.StartTime).ToString("dd.MM.yyyy")</td><td><b>@t.Booking.Vehicle.RegistrationNumber</b></td>
+            <td>@Ui.Time(t.StartTime)</td><td>@Ui.Time(t.EndTime)</td><td>@Ui.Duration(t.StartTime, t.EndTime)</td><td>@t.Tariff.TariffName</td>
+            <td class="num">@Ui.Money(t.TotalCost)</td><td>@Ui.Badge("trip", t.Status)</td>
+            <td>@if (t.Status == "completed") { @(paid ? Ui.Badge("pay", "successful") : Ui.Badge("pay", "pending")) } else {<span class="muted">—</span>}</td>
+            <td class="num"><a class="link" asp-action="Details" asp-route-id="@t.TripId">Відкрити</a></td></tr>
+        }</tbody></table></div>
+}

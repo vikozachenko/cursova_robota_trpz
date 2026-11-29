@@ -1,0 +1,5 @@
+@model MaintenancePage
+@{ ViewData["Title"] = "Обслуговування #" + Model.Existing!.MaintenanceId; }
+<p class="small"><a class="link" asp-action="Maintenance">← До журналу</a></p>
+<div class="page-head" style="margin-top:10px"><div><p class="eyebrow">UC-19 / UC-20</p><h1>Обслуговування #@Model.Existing.MaintenanceId</h1><p class="muted small" style="margin-top:6px">@Model.Existing.Vehicle.RegistrationNumber · @Ui.Dt(Model.Existing.MaintenanceDate) · @Model.Existing.User.FullName</p></div>@Ui.Badge("maint", Model.Existing.Status)</div>
+<partial name="_MaintForm" model="Model" />

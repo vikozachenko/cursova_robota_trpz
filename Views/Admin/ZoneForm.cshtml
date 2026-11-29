@@ -1,0 +1,78 @@
+@model FormPage<ZoneFormViewModel>
+@{ ViewData["Title"] = Model.IsEdit ? "Редагування зони" : "Нова зона"; }
+<p class="small"><a class="link" asp-action="Zones">← До зон</a></p>
+<div class="page-head" style="margin-top:10px"><div><p class="eyebrow">UC-13</p><h1>@ViewData["Title"]</h1></div></div>
+<div class="grid-2">
+<section class="card">
+<form asp-action="ZoneSave" method="post" novalidate>
+    <div asp-validation-summary="All" class="validation-summary-errors"></div>
+    <input type="hidden" asp-for="Form.ZoneId" />
+    <input type="hidden" asp-for="Form.PolygonPoints" id="polyPts" />
+    <div class="field"><label asp-for="Form.ZoneName"></label><input asp-for="Form.ZoneName" /><span asp-validation-for="Form.ZoneName" class="field-validation-error"></span></div>
+    <div class="form-grid">
+        <div class="field"><label asp-for="Form.ZoneType"></label><select asp-for="Form.ZoneType" asp-items='Ui.Items("zone", St.Zone)'></select></div>
+        <div class="field"><label asp-for="Form.Status"></label><select asp-for="Form.Status" asp-items='Ui.Items("zstatus", St.ActiveInactive)'></select></div>
+    </div>
+    <div class="field"><label asp-for="Form.Description"></label><input asp-for="Form.Description" /></div>
+    @if (Model.IsEdit) {<div class="check"><input asp-for="Form.UpdateBounds" /><label asp-for="Form.UpdateBounds">Замінити межі прямокутником із координат нижче</label></div>}
+    else {<input type="hidden" name="Form.UpdateBounds" value="true" />}
+    <div class="form-grid">
+        <div class="field"><label asp-for="Form.South"></label><input asp-for="Form.South" id="south" type="number" step="0.000001" /><span asp-validation-for="Form.South" class="field-validation-error"></span></div>
+        <div class="field"><label asp-for="Form.North"></label><input asp-for="Form.North" id="north" type="number" step="0.000001" /><span asp-validation-for="Form.North" class="field-validation-error"></span></div>
+        <div class="field"><label asp-for="Form.West"></label><input asp-for="Form.West" id="west" type="number" step="0.000001" /><span asp-validation-for="Form.West" class="field-validation-error"></span></div>
+        <div class="field"><label asp-for="Form.East"></label><input asp-for="Form.East" id="east" type="number" step="0.000001" /><span asp-validation-for="Form.East" class="field-validation-error"></span></div>
+    </div>
+    <button class="btn btn-dark" type="submit">Зберегти</button>
+</form></section>
+<section class="card"><h3>Межі зони</h3><div class="map-box short"><div id="map" style="height:100%"></div></div>
+    <div class="row" style="margin-top:12px;gap:8px">
+        <button type="button" class="btn btn-outline btn-sm" id="polyUndo">Скасувати останню точку</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="polyClear">Очистити полігон</button>
+        <span class="small muted" id="polyInfo">Точок: 0</span>
+    </div>
+    <p class="tiny muted" style="margin-top:10px"><b>Полігон:</b> клацайте по карті, щоб поставити вершини (потрібно щонайменше 3). Намальований полігон замінює прямокутник.
+    <b>Прямокутник:</b> введіть координати в полях ліворуч — червона рамка покаже межі (S, N — широта; W, E — довгота).</p></section>
+</div>
+@section Scripts {
+<script>
+  var map = Mobi.zonesMap({ el: 'map' }), rect = null, shape = null, dots = [], pts = [];
+  var hidden = document.getElementById('polyPts'), info = document.getElementById('polyInfo');
+  var F = { s: document.getElementById('south'), n: document.getElementById('north'), w: document.getElementById('west'), e: document.getElementById('east') };
+
+  function drawRect() {
+    var s = parseFloat(F.s.value), n = parseFloat(F.n.value), w = parseFloat(F.w.value), e = parseFloat(F.e.value);
+    if (rect) { map.removeLayer(rect); rect = null; }
+    if (pts.length || [s, n, w, e].some(isNaN)) return;
+    rect = L.rectangle([[s, w], [n, e]], { color: '#B5533C', weight: 3, fill: false }).addTo(map);
+  }
+
+  function syncPolygon() {
+    hidden.value = pts.map(function (p) { return p[0].toFixed(6) + ',' + p[1].toFixed(6); }).join(';');
+    if (shape) { map.removeLayer(shape); shape = null; }
+    dots.forEach(function (d) { map.removeLayer(d); }); dots = [];
+    pts.forEach(function (p) { dots.push(L.circleMarker(p, { radius: 5, color: '#B5533C', fillColor: '#fff', fillOpacity: 1, weight: 2 }).addTo(map)); });
+    if (pts.length >= 3) shape = L.polygon(pts, { color: '#B5533C', weight: 3, fillOpacity: .15 }).addTo(map);
+    else if (pts.length === 2) shape = L.polyline(pts, { color: '#B5533C', weight: 3, dashArray: '6 6' }).addTo(map);
+    if (pts.length >= 3) { // прямокутні поля показують охоплюючу рамку полігона
+      F.s.value = Math.min.apply(null, pts.map(function (p) { return p[0]; })).toFixed(6);
+      F.n.value = Math.max.apply(null, pts.map(function (p) { return p[0]; })).toFixed(6);
+      F.w.value = Math.min.apply(null, pts.map(function (p) { return p[1]; })).toFixed(6);
+      F.e.value = Math.max.apply(null, pts.map(function (p) { return p[1]; })).toFixed(6);
+    }
+    info.textContent = 'Точок: ' + pts.length + (pts.length && pts.length < 3 ? ' (потрібно щонайменше 3)' : '');
+    drawRect();
+  }
+
+  map.on('click', function (e) { pts.push([e.latlng.lat, e.latlng.lng]); syncPolygon(); });
+  document.getElementById('polyUndo').addEventListener('click', function () { pts.pop(); syncPolygon(); });
+  document.getElementById('polyClear').addEventListener('click', function () { pts = []; syncPolygon(); });
+  Object.keys(F).forEach(function (k) {
+    F[k].addEventListener('input', function () { if (pts.length) { pts = []; syncPolygon(); } drawRect(); });
+  });
+  if (hidden.value) { // після відхиленої відправки форми відновлюємо намальовані точки
+    pts = hidden.value.split(';').map(function (x) { return x.split(',').map(parseFloat); }).filter(function (p) { return p.length === 2 && !isNaN(p[0]) && !isNaN(p[1]); });
+    syncPolygon();
+  }
+  drawRect();
+</script>
+}

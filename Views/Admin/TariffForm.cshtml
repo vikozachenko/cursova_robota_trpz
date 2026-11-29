@@ -1,0 +1,19 @@
+@model FormPage<TariffFormViewModel>
+@{ ViewData["Title"] = Model.IsEdit ? "Редагування тарифу" : "Новий тариф"; }
+<p class="small"><a class="link" asp-action="Tariffs">← До тарифів</a></p>
+<div class="page-head" style="margin-top:10px"><div><p class="eyebrow">UC-13</p><h1>@ViewData["Title"]</h1></div></div>
+<section class="card" style="max-width:720px">
+<form asp-action="TariffSave" method="post" novalidate>
+    <div asp-validation-summary="All" class="validation-summary-errors"></div>
+    <input type="hidden" asp-for="Form.TariffId" />
+    <div class="field"><label asp-for="Form.TariffName"></label><input asp-for="Form.TariffName" /><span asp-validation-for="Form.TariffName" class="field-validation-error"></span></div>
+    <div class="form-grid">
+        <div class="field"><label asp-for="Form.StartPrice"></label><input asp-for="Form.StartPrice" type="number" step="0.01" min="0" /><span asp-validation-for="Form.StartPrice" class="field-validation-error"></span></div>
+        <div class="field"><label asp-for="Form.PricePerUnit"></label><input asp-for="Form.PricePerUnit" type="number" step="0.01" min="0" /><span asp-validation-for="Form.PricePerUnit" class="field-validation-error"></span></div>
+        <div class="field"><label asp-for="Form.ValidFrom"></label><input asp-for="Form.ValidFrom" type="datetime-local" /></div>
+        <div class="field"><label asp-for="Form.ValidUntil"></label><input asp-for="Form.ValidUntil" type="datetime-local" /></div>
+        <div class="field"><label asp-for="Form.Status"></label><select asp-for="Form.Status" asp-items='Ui.Items("tariff", St.ActiveInactive)'></select></div>
+    </div>
+    <p class="tiny muted" style="margin-bottom:14px">Тарифна одиниця — хвилина поїздки. Порожнє «Діє з» — з поточного моменту.</p>
+    <button class="btn btn-dark" type="submit">Зберегти</button>
+</form></section>

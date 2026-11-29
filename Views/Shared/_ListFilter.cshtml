@@ -1,0 +1,6 @@
+@model (string Action, string? Status, string? Q, string[] Statuses, string Kind)
+<form method="get" asp-action="@Model.Action" class="filters">
+    <div class="field"><label for="q">Пошук</label><input id="q" name="q" value="@Model.Q" placeholder="номер, email, прізвище" /></div>
+    <div class="field"><label for="status">Статус</label><select id="status" name="status"><option value="">Усі</option>@foreach (var s in Model.Statuses) {<option value="@s" selected="@(Model.Status == s)">@Ui.Label(Model.Kind, s)</option>}</select></div>
+    <button class="btn btn-dark" type="submit">Знайти</button><a class="btn btn-ghost" asp-action="@Model.Action">Скинути</a>
+</form>

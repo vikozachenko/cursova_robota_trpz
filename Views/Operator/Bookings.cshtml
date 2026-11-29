@@ -1,0 +1,10 @@
+@model ListViewModel<Booking>
+@{ ViewData["Title"] = "Бронювання"; var now = DateTime.UtcNow; }
+<div class="page-head"><div><p class="eyebrow">UC-15</p><h1>Бронювання</h1></div><span class="muted small">Показано: @Model.Items.Count</span></div>
+<partial name="_ListFilter" model='("Bookings", Model.Status, Model.Q, St.Booking, "booking")' />
+@if (!Model.Items.Any()) {<div class="table-wrap"><div class="empty"><b>Нічого не знайдено</b>Змініть фільтри.</div></div>} else {
+<div class="table-wrap"><table class="table"><thead><tr><th>№</th><th>Клієнт</th><th>Транспорт</th><th>Створено</th><th>Діє до</th><th>Статус</th><th>Поїздка</th><th>Дії оператора</th></tr></thead><tbody>
+@foreach (var b in Model.Items) { var st = b.Status == "active" && b.ExpirationTime <= now ? "expired" : b.Status;
+<tr><td>#@b.BookingId</td><td class="small">@b.User.FullName<div class="tiny muted">@b.User.Email</div></td><td><b>@b.Vehicle.RegistrationNumber</b></td><td class="small">@Ui.Dt(b.CreationDate)</td><td class="small">@Ui.Dt(b.ExpirationTime)</td><td>@Ui.Badge("booking", st)@if (b.CancelReason != null) {<div class="tiny muted" style="margin-top:4px">Скасував: @b.CancelledBy?.FullName<br />Причина: @b.CancelReason</div>}</td><td>@(b.Trip == null ? "—" : "#" + b.Trip.TripId)</td>
+<td>@if (st == "active") {<form asp-action="CancelBooking" asp-route-id="@b.BookingId" method="post" class="row" style="gap:6px;flex-wrap:nowrap"><input class="input" name="reason" placeholder="Причина" required minlength="5" maxlength="255" style="min-width:150px;min-height:36px;padding:6px 10px" /><button class="btn btn-outline btn-sm" type="submit" data-confirm="Скасувати бронювання #@b.BookingId?">Скасувати</button></form>}</td></tr>}
+</tbody></table></div>}

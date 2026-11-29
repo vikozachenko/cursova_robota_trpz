@@ -1,0 +1,12 @@
+@model IEnumerable<LabelCount>
+@{ var max = Model.Any() ? Math.Max(1, Model.Max(x => x.Count)) : 1; }
+@if (!Model.Any()) { <p class="muted small">Немає даних за обраний період.</p> }
+else
+{
+    <div class="hbars">
+    @foreach (var x in Model)
+    {
+        <div class="hbar"><span>@x.Label</span><div class="track"><div class="fill" style="width:@((int)(x.Count * 100.0 / max))%"></div></div><b>@x.Count</b></div>
+    }
+    </div>
+}

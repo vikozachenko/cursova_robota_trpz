@@ -1,0 +1,39 @@
+@model VehicleIndexViewModel
+@{ ViewData["Title"] = "Транспорт"; }
+<div class="container" style="padding-top:36px;padding-bottom:20px">
+    <div class="page-head"><div><p class="eyebrow">Пошук і фільтрація</p><h1>Транспорт</h1></div><span class="muted small">Знайдено: @Model.Rows.Count</span></div>
+    <partial name="_VehicleFilters" model="Model" />
+    <div class="map-wrap" style="margin-bottom:12px">
+        <div class="map-box short" style="flex:2 1 420px"><div id="map" style="height:100%"></div></div>
+        <partial name="_VehiclePanel" />
+    </div>
+    <p class="tiny muted" style="margin:0 0 18px">На карті показано доступний транспорт, що відповідає фільтрам. Натисніть на позначку, щоб побачити деталі.</p>
+    @if (!Model.Rows.Any())
+    {
+        <div class="card empty"><b>Нічого не знайдено</b>Змініть параметри пошуку або фільтри.</div>
+    }
+    else
+    {
+        <div class="grid-auto">
+        @foreach (var r in Model.Rows)
+        {
+            var v = r.Vehicle;
+            <article class="vcard" data-id="@v.VehicleId">
+                <div class="row between"><span class="small muted">@v.VehicleType.TypeName</span>@Ui.Badge("vehicle", v.Status)</div>
+                <div class="reg">@v.RegistrationNumber</div>
+                <div>
+                    <div class="row between small muted" style="margin-bottom:6px"><span>Заряд</span><b style="color:var(--ink)">@(v.BatteryLevel == null ? "немає" : v.BatteryLevel + "%")</b></div>
+                    @if (v.BatteryLevel != null) { <div class="bar @(v.BatteryLevel < 20 ? "low" : "")"><span style="width:@(v.BatteryLevel)%"></span></div> }
+                </div>
+                <div class="row between small"><span>@Ui.Badge("cond", v.TechnicalCondition)</span>@if (r.DistanceKm != null) {<span class="muted">@r.DistanceKm.Value.ToString("0.00") км</span>}</div>
+                <a class="btn btn-dark btn-sm btn-block" asp-action="Details" asp-route-id="@v.VehicleId">Детальніше</a>
+            </article>
+        }
+        </div>
+    }
+</div>
+@section Scripts {
+<script>
+  Mobi.vehicleMap({ el: 'map', url: '/api/vehicles' + location.search, onSelect: Mobi.showVehicle });
+</script>
+}

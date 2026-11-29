@@ -1,0 +1,27 @@
+@model UserDetailsViewModel
+@{ ViewData["Title"] = Model.User.FullName; var u = Model.User; long.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var meId); bool self = u.UserId == meId; }
+<p class="small"><a class="link" asp-action="Users">← До користувачів</a></p>
+<div class="page-head" style="margin-top:10px"><div><p class="eyebrow">Користувач #@u.UserId</p><h1>@u.FullName</h1></div><div class="row">@Ui.Badge("role", u.Role.RoleName) @Ui.Badge("acct", u.AccountStatus)</div></div>
+<div class="grid-2">
+    <section class="card"><h3>Профіль</h3>
+        <dl class="kv"><dt>Email</dt><dd>@u.Email</dd><dt>Телефон</dt><dd>@u.Phone</dd><dt>Реєстрація</dt><dd>@Ui.Dt(u.RegistrationDate)</dd>
+        <dt>Бронювань</dt><dd>@Model.Bookings</dd><dt>Поїздок</dt><dd>@Model.Trips</dd><dt>Записів обслуговування</dt><dd>@Model.Maintenances</dd></dl></section>
+    <section class="card"><h3>Права доступу</h3>
+        @if (self) {<p class="muted small">Це ваш обліковий запис: власну роль і статус змінювати не можна. Це може зробити інший адміністратор.</p>} else {
+        <form asp-action="UserRole" method="post" class="stack">
+            <input type="hidden" name="id" value="@u.UserId" />
+            <div class="field" style="margin:0"><label for="roleId">Роль</label><select id="roleId" name="roleId">@foreach (var r in Model.Roles) {<option value="@r.RoleId" selected="@(r.RoleId == u.RoleId)">@Ui.Label("role", r.RoleName) — @r.Description</option>}</select></div>
+            <button class="btn btn-dark" type="submit" data-confirm="Змінити роль користувача?">Зберегти роль</button>
+        </form>
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0" />
+        <form asp-action="UserStatus" method="post"><input type="hidden" name="id" value="@u.UserId" />
+            @if (u.AccountStatus == "active") {<input type="hidden" name="status" value="blocked" /><button class="btn btn-danger" type="submit" data-confirm="Заблокувати користувача?">Заблокувати</button>}
+            else {<input type="hidden" name="status" value="active" /><button class="btn btn-lime" type="submit">Розблокувати</button>}</form>
+        }
+    </section>
+</div>
+<section class="card" style="margin-top:16px"><h3>Остання активність</h3>
+    @if (!Model.Recent.Any()) {<p class="muted small">Подій немає.</p>} else {
+    <div class="table-wrap" style="border:0"><table class="table"><thead><tr><th>Час</th><th>Дія</th><th>Опис</th><th>Результат</th></tr></thead>
+    <tbody>@foreach (var a in Model.Recent) {<tr><td class="small">@Ui.Dt(a.CreatedAt)</td><td><code>@a.Action</code></td><td class="small">@a.Description</td><td>@Ui.Badge("result", a.Result)</td></tr>}</tbody></table></div>}
+</section>

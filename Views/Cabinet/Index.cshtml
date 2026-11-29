@@ -1,0 +1,65 @@
+@model CabinetViewModel
+@{ ViewData["Title"] = "Огляд"; var now = DateTime.UtcNow; }
+<div class="page-head"><div><p class="eyebrow">Особистий кабінет</p><h1>Вітаємо, @Model.User.FirstName</h1></div>
+    <a class="btn btn-lime" asp-controller="Vehicle" asp-action="Index">Знайти транспорт</a></div>
+
+@if (Model.ActiveTrip != null)
+{
+    var t = Model.ActiveTrip;
+    <section class="card-dark stack" style="margin-bottom:20px">
+        <div class="row between">
+            <div><span class="badge badge-lime">Поїздка триває</span>
+                <div style="font-size:32px;font-weight:600;margin:14px 0 4px;letter-spacing:-.02em">@t.Booking.Vehicle.RegistrationNumber</div>
+                <div class="small" style="color:#BFC7C1">@t.Booking.Vehicle.VehicleType.TypeName · «@t.Tariff.TariffName» · старт @Ui.Money(t.Tariff.StartPrice) + @Ui.Money(t.Tariff.PricePerUnit)/хв</div></div>
+            <div><div class="small" style="color:#BFC7C1">Розпочато</div><div class="timer">@Ui.Time(t.StartTime)</div></div>
+            <a class="btn btn-lime" asp-controller="Trip" asp-action="Details" asp-route-id="@t.TripId">Керувати поїздкою</a>
+        </div>
+    </section>
+}
+else if (Model.ActiveBooking != null)
+{
+    var b = Model.ActiveBooking;
+    <section class="card stack" style="margin-bottom:20px;background:var(--lime-soft);border-color:var(--lime-soft)">
+        <div class="row between">
+            <div><span class="badge badge-ok">Активне бронювання</span>
+                <div style="font-size:28px;font-weight:600;margin:12px 0 2px">@b.Vehicle.RegistrationNumber</div>
+                <div class="small muted">Діє до @Ui.Time(b.ExpirationTime)</div></div>
+            <a class="btn btn-dark" asp-controller="Booking" asp-action="Index">Розпочати поїздку</a>
+        </div>
+    </section>
+}
+
+@if (Model.Unpaid.Any())
+{
+    <section class="card stack" style="margin-bottom:20px;border-color:#E3B9A9;background:#FBF1ED">
+        <h3>Є неоплачені поїздки (@Model.Unpaid.Count)</h3>
+        @foreach (var u in Model.Unpaid)
+        {
+            <div class="row between small"><span>@u.Booking.Vehicle.RegistrationNumber · @Ui.Dt(u.StartTime) · <b>@Ui.Money(u.TotalCost)</b></span>
+            <a class="btn btn-dark btn-sm" asp-controller="Payment" asp-action="Pay" asp-route-tripId="@u.TripId">Оплатити</a></div>
+        }
+    </section>
+}
+
+<div class="grid-kpi" style="margin-bottom:20px">
+    <div class="kpi"><b>@Model.TripsCount</b><span>поїздок завершено</span></div>
+    <div class="kpi"><b>@Ui.Money(Model.Spent)</b><span>сплачено</span></div>
+    <div class="kpi kpi-lime"><b>@(Model.ActiveBooking != null ? 1 : 0)</b><span>активних бронювань</span></div>
+</div>
+
+<section class="card">
+    <div class="row between" style="margin-bottom:14px"><h3 style="margin:0">Останні поїздки</h3><a class="link" asp-controller="Trip" asp-action="Index">Уся історія</a></div>
+    @if (!Model.RecentTrips.Any())
+    {
+        <div class="empty"><b>Поїздок ще немає</b>Знайдіть транспорт на карті та забронюйте його.</div>
+    }
+    else
+    {
+        <div style="overflow-x:auto"><table class="table" style="min-width:560px">
+            <thead><tr><th>Транспорт</th><th>Початок</th><th>Тривалість</th><th class="num">Сума</th><th>Статус</th><th></th></tr></thead>
+            <tbody>@foreach (var t in Model.RecentTrips) {
+                <tr><td><b>@t.Booking.Vehicle.RegistrationNumber</b></td><td>@Ui.Dt(t.StartTime)</td><td>@Ui.Duration(t.StartTime, t.EndTime)</td><td class="num">@Ui.Money(t.TotalCost)</td><td>@Ui.Badge("trip", t.Status)</td>
+                <td class="num"><a class="link" asp-controller="Trip" asp-action="Details" asp-route-id="@t.TripId">Відкрити</a></td></tr>
+            }</tbody></table></div>
+    }
+</section>
