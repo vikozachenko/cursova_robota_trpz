@@ -182,7 +182,7 @@ public class ZoneService
         }
         if (ring.Count < 3) return (null, "Полігон має містити щонайменше 3 точки.");
         if (ring.Count > 200) return (null, "Забагато точок полігона (максимум 200).");
-        if (Geo.Area(ring) < 1e-8) return (null, "Площа зони нульова або надто мала: точки лежать майже на одній лінії.");
+        if (Geo.Area(ring) < 1e-8 || Geo.MinWidthMeters(ring) < 5) return (null, "Площа зони нульова або надто мала: точки лежать майже на одній лінії.");
         if (Geo.SelfIntersects(ring)) return (null, "Сторони полігона перетинаються — розташуйте точки по колу, без «бантика».");
         return (ring, null);
     }

@@ -67,6 +67,24 @@ public static class Geo
         return Math.Abs(s) / 2;
     }
 
+    /// <summary>Ширина фігури в метрах: 2·площа / найбільша відстань між вершинами. Для «майже лінії» — кілька сантиметрів.</summary>
+    public static double MinWidthMeters(IReadOnlyList<double[]> ring)
+    {
+        const double MetersPerDegree = 111_320;
+        double k = Math.Cos(ring[0][0] * Math.PI / 180);
+        var pts = ring.Select(p => (X: p[1] * MetersPerDegree * k, Y: p[0] * MetersPerDegree)).ToList();
+        double area2 = 0, longest = 0;
+        for (int i = 0; i < pts.Count; i++)
+        {
+            var a = pts[i];
+            var b = pts[(i + 1) % pts.Count];
+            area2 += a.X * b.Y - b.X * a.Y;
+            for (int j = i + 1; j < pts.Count; j++)
+                longest = Math.Max(longest, Math.Sqrt(Math.Pow(a.X - pts[j].X, 2) + Math.Pow(a.Y - pts[j].Y, 2)));
+        }
+        return longest == 0 ? 0 : Math.Abs(area2) / longest;
+    }
+
     public static double[] Centroid(IReadOnlyList<double[]> ring)
     {
         var pts = ring.Count > 1 && ring[0][0] == ring[^1][0] && ring[0][1] == ring[^1][1] ? ring.Take(ring.Count - 1).ToList() : ring.ToList();
