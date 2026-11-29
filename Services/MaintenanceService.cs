@@ -2,6 +2,7 @@ using MicroMobility.Web.Data;
 using MicroMobility.Web.Models.Entities;
 using MicroMobility.Web.ViewModels;
 using Microsoft.EntityFrameworkCore;
+using MicroMobility.Web.Models;
 
 namespace MicroMobility.Web.Services;
 

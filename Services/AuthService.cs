@@ -5,6 +5,7 @@ using MicroMobility.Web.ViewModels;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using MicroMobility.Web.Models;
 
 namespace MicroMobility.Web.Services;
 
