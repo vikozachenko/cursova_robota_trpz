@@ -27,7 +27,8 @@ public class UserService
         if (!string.IsNullOrWhiteSpace(q))
         {
             var s = q.Trim();
-            query = query.Where(u => u.Email.Contains(s) || u.FirstName.Contains(s) || u.LastName.Contains(s) || u.Phone.Contains(s)
+            if (SearchText.IsIdQuery(s, out var id)) query = query.Where(u => u.UserId == id);
+            else query = query.Where(u => u.Email.Contains(s) || u.FirstName.Contains(s) || u.LastName.Contains(s) || u.Phone.Contains(s)
                 || (u.FirstName + " " + u.LastName).Contains(s) || (u.LastName + " " + u.FirstName).Contains(s));
         }
         if (roleId.HasValue) query = query.Where(u => u.RoleId == roleId.Value);

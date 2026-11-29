@@ -22,13 +22,6 @@ public class OperatorService
     private readonly VehicleService _vehicles;
     public OperatorService(MicroMobilityContext db, VehicleService vehicles) { _db = db; _vehicles = vehicles; }
 
-    /// <summary>Запит виду «#12» — пошук за номером запису (так номери показані у списках).</summary>
-    private static bool IsIdQuery(string s, out long id)
-    {
-        id = 0;
-        return s.StartsWith('#') && long.TryParse(s[1..].Trim(), out id);
-    }
-
     public async Task<List<Booking>> BookingsAsync(string? status, string? q)
     {
         var query = _db.Bookings.AsNoTracking().Include(b => b.CancelledBy).Include(b => b.User).Include(b => b.Vehicle).ThenInclude(v => v.VehicleType).Include(b => b.Trip).AsQueryable();
@@ -36,7 +29,7 @@ public class OperatorService
         if (!string.IsNullOrWhiteSpace(q))
         {
             var s = q.Trim();
-            if (IsIdQuery(s, out var id)) query = query.Where(b => b.BookingId == id);
+            if (SearchText.IsIdQuery(s, out var id)) query = query.Where(b => b.BookingId == id);
             else query = query.Where(b => b.Vehicle.RegistrationNumber.Contains(s) || b.User.Email.Contains(s) || b.User.LastName.Contains(s)
                 || (b.User.FirstName + " " + b.User.LastName).Contains(s) || (b.User.LastName + " " + b.User.FirstName).Contains(s));
         }
@@ -51,7 +44,7 @@ public class OperatorService
         if (!string.IsNullOrWhiteSpace(q))
         {
             var s = q.Trim();
-            if (IsIdQuery(s, out var id)) query = query.Where(t => t.TripId == id);
+            if (SearchText.IsIdQuery(s, out var id)) query = query.Where(t => t.TripId == id);
             else query = query.Where(t => t.Booking.Vehicle.RegistrationNumber.Contains(s) || t.Booking.User.Email.Contains(s) || t.Booking.User.LastName.Contains(s)
                 || (t.Booking.User.FirstName + " " + t.Booking.User.LastName).Contains(s) || (t.Booking.User.LastName + " " + t.Booking.User.FirstName).Contains(s));
         }
@@ -66,7 +59,7 @@ public class OperatorService
         if (!string.IsNullOrWhiteSpace(q))
         {
             var s = q.Trim();
-            if (IsIdQuery(s, out var id)) query = query.Where(p => p.PaymentId == id || p.TripId == id);
+            if (SearchText.IsIdQuery(s, out var id)) query = query.Where(p => p.PaymentId == id || p.TripId == id);
             else query = query.Where(p => p.Trip.Booking.User.Email.Contains(s) || p.Trip.Booking.Vehicle.RegistrationNumber.Contains(s)
                 || (p.ExternalTransactionId != null && p.ExternalTransactionId.Contains(s)) || p.Trip.Booking.User.LastName.Contains(s)
                 || (p.Trip.Booking.User.FirstName + " " + p.Trip.Booking.User.LastName).Contains(s) || (p.Trip.Booking.User.LastName + " " + p.Trip.Booking.User.FirstName).Contains(s));
@@ -79,8 +72,10 @@ public class OperatorService
         var r = new SearchResults { Query = q?.Trim() ?? "" };
         if (r.Query.Length < 2) return r;
         var s = r.Query;
-        r.Users = await _db.Users.AsNoTracking().Include(u => u.Role)
-            .Where(u => u.Email.Contains(s) || u.FirstName.Contains(s) || u.LastName.Contains(s) || u.Phone.Contains(s)
+        var users = _db.Users.AsNoTracking().Include(u => u.Role);
+        r.Users = SearchText.IsIdQuery(s, out var userId)
+            ? await users.Where(u => u.UserId == userId).ToListAsync()
+            : await users.Where(u => u.Email.Contains(s) || u.FirstName.Contains(s) || u.LastName.Contains(s) || u.Phone.Contains(s)
                 || (u.FirstName + " " + u.LastName).Contains(s) || (u.LastName + " " + u.FirstName).Contains(s)).Take(20).ToListAsync();
         r.Vehicles = await _db.Vehicles.AsNoTracking().Include(v => v.VehicleType).Where(v => v.RegistrationNumber.Contains(s)).Take(20).ToListAsync();
         r.Bookings = await BookingsAsync(null, s);
