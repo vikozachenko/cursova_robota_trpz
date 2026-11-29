@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text.Json;
 using MicroMobility.Web.Data;
 using MicroMobility.Web.Models.Entities;
-using MicroMobility.Web.Models.ViewModels;
+using MicroMobility.Web.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Caching.Memory;

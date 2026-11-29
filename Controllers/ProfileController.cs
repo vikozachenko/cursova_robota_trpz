@@ -1,5 +1,5 @@
 using MicroMobility.Web.Data;
-using MicroMobility.Web.Models.ViewModels;
+using MicroMobility.Web.ViewModels;
 using MicroMobility.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

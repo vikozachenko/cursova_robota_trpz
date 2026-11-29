@@ -3,7 +3,7 @@ using System.Data;
 using MicroMobility.Web.Data;
 using MicroMobility.Web.Models;
 using MicroMobility.Web.Models.Entities;
-using MicroMobility.Web.Models.ViewModels;
+using MicroMobility.Web.ViewModels;
 using MicroMobility.Web.Policies;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
