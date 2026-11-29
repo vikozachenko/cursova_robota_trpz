@@ -25,13 +25,7 @@ public class UserService
     public Task<List<User>> ListAsync(string? q, long? roleId, string? status)
     {
         var query = _db.Users.AsNoTracking().Include(u => u.Role).AsQueryable();
-        if (!string.IsNullOrWhiteSpace(q))
-        {
-            var s = q.Trim();
-            if (SearchText.IsIdQuery(s, out var id)) query = query.Where(u => u.UserId == id);
-            else query = query.Where(u => u.Email.Contains(s) || u.FirstName.Contains(s) || u.LastName.Contains(s) || u.Phone.Contains(s)
-                || (u.FirstName + " " + u.LastName).Contains(s) || (u.LastName + " " + u.FirstName).Contains(s));
-        }
+        if (!string.IsNullOrWhiteSpace(q)) query = query.SearchUsers(q.Trim());
         if (roleId.HasValue) query = query.Where(u => u.RoleId == roleId.Value);
         if (!string.IsNullOrWhiteSpace(status)) query = query.Where(u => u.AccountStatus == status);
         return query.OrderBy(u => u.UserId).Take(500).ToListAsync();
