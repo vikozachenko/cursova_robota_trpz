@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MicroMobility.Web.Models;
 
 // Числа та дати обробляємо в інваріантній культурі (крапка як десятковий роздільник у формах); показ — через Ui.*
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;

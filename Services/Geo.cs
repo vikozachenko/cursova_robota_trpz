@@ -1,21 +1,4 @@
-using System.Security.Claims;
-
 namespace MicroMobility.Web.Services;
-
-public class Result
-{
-    public bool Ok { get; init; }
-    public string? Error { get; init; }
-    public static Result Success() => new() { Ok = true };
-    public static Result Fail(string error) => new() { Ok = false, Error = error };
-}
-
-public class Result<T> : Result
-{
-    public T? Value { get; init; }
-    public static Result<T> Success(T value) => new() { Ok = true, Value = value };
-    public new static Result<T> Fail(string error) => new() { Ok = false, Error = error };
-}
 
 public static class Geo
 {
@@ -90,21 +73,4 @@ public static class Geo
         var pts = ring.Count > 1 && ring[0][0] == ring[^1][0] && ring[0][1] == ring[^1][1] ? ring.Take(ring.Count - 1).ToList() : ring.ToList();
         return new[] { pts.Average(p => p[0]), pts.Average(p => p[1]) };
     }
-}
-
-public static class SearchText
-{
-    /// <summary>Запит виду «#12» — пошук за номером запису (так номери показані у списках).</summary>
-    public static bool IsIdQuery(string s, out long id)
-    {
-        id = 0;
-        return s.StartsWith('#') && long.TryParse(s[1..].Trim(), out id);
-    }
-}
-
-public static class PrincipalExtensions
-{
-    public static long UserId(this ClaimsPrincipal p) =>
-        long.TryParse(p.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
-    public static string RoleName(this ClaimsPrincipal p) => p.FindFirstValue(ClaimTypes.Role) ?? "";
 }

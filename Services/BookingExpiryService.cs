@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using MicroMobility.Web.Models;
 
 namespace MicroMobility.Web.Services;
 

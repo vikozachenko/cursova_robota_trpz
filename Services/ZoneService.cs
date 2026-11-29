@@ -8,6 +8,7 @@ using MicroMobility.Web.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Caching.Memory;
+using MicroMobility.Web.Models;
 
 namespace MicroMobility.Web.Services;
 

@@ -1,6 +1,7 @@
 using MicroMobility.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MicroMobility.Web.Models;
 
 namespace MicroMobility.Web.Controllers;
 

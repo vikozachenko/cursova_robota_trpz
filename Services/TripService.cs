@@ -4,6 +4,7 @@ using MicroMobility.Web.Models.Entities;
 using MicroMobility.Web.Policies;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using MicroMobility.Web.Models;
 
 namespace MicroMobility.Web.Services;
 
