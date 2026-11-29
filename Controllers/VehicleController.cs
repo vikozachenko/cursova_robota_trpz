@@ -1,4 +1,4 @@
-using MicroMobility.Web.Models.ViewModels;
+using MicroMobility.Web.ViewModels;
 using MicroMobility.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 

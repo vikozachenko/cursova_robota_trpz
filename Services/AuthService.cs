@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using MicroMobility.Web.Data;
 using MicroMobility.Web.Models.Entities;
-using MicroMobility.Web.Models.ViewModels;
+using MicroMobility.Web.ViewModels;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
