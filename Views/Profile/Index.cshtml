@@ -1,0 +1,27 @@
+@model ProfilePageViewModel
+@{ ViewData["Title"] = "Профіль"; }
+<div class="page-head"><div><p class="eyebrow">Обліковий запис</p><h1>Профіль</h1></div>@Ui.Badge("role", Model.Profile.RoleName)</div>
+<div class="grid-2">
+    <section class="card">
+        <h3>Контактні дані</h3>
+        <form asp-action="Update" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+            <div class="field"><label>Електронна пошта</label><input value="@Model.Profile.Email" disabled /><span class="tiny muted">Email змінити неможливо. Зареєстровано @Ui.Dt(Model.Profile.RegistrationDate).</span></div>
+            <div class="form-grid">
+                <div class="field"><label asp-for="Profile.FirstName"></label><input asp-for="Profile.FirstName" /><span asp-validation-for="Profile.FirstName" class="field-validation-error"></span></div>
+                <div class="field"><label asp-for="Profile.LastName"></label><input asp-for="Profile.LastName" /><span asp-validation-for="Profile.LastName" class="field-validation-error"></span></div>
+            </div>
+            <div class="field"><label asp-for="Profile.Phone"></label><input asp-for="Profile.Phone" type="tel" /><span asp-validation-for="Profile.Phone" class="field-validation-error"></span></div>
+            <button class="btn btn-dark" type="submit">Зберегти</button>
+        </form>
+    </section>
+    <section class="card">
+        <h3>Зміна пароля</h3>
+        <form asp-action="Password" method="post" novalidate>
+            <div class="field"><label asp-for="Password.CurrentPassword"></label><input asp-for="Password.CurrentPassword" autocomplete="current-password" /><span asp-validation-for="Password.CurrentPassword" class="field-validation-error"></span></div>
+            <div class="field"><label asp-for="Password.NewPassword"></label><input asp-for="Password.NewPassword" autocomplete="new-password" /><span asp-validation-for="Password.NewPassword" class="field-validation-error"></span></div>
+            <div class="field"><label asp-for="Password.ConfirmPassword"></label><input asp-for="Password.ConfirmPassword" autocomplete="new-password" /><span asp-validation-for="Password.ConfirmPassword" class="field-validation-error"></span></div>
+            <button class="btn btn-outline" type="submit">Змінити пароль</button>
+        </form>
+    </section>
+</div>

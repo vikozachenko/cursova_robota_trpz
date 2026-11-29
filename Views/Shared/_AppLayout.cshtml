@@ -1,0 +1,38 @@
+@{
+    var ctl = ViewContext.RouteData.Values["controller"]?.ToString();
+    string On(string c) => ctl == c ? "active" : "";
+    var name = User.Identity?.Name;
+}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <title>@(ViewData["Title"] ?? "Кабінет") · MOBI</title>
+    <partial name="_Head" />
+</head>
+<body>
+<div class="shell">
+    <aside class="sidebar">
+        <a class="logo" asp-controller="Home" asp-action="Index"><i></i>MOBI</a>
+        <nav aria-label="Кабінет">
+            <a class="@On("Cabinet")" asp-controller="Cabinet" asp-action="Index">Огляд</a>
+            <a asp-controller="Vehicle" asp-action="Index">Знайти транспорт</a>
+            <a class="@On("Booking")" asp-controller="Booking" asp-action="Index">Мої бронювання</a>
+            <a class="@On("Trip")" asp-controller="Trip" asp-action="Index">Мої поїздки</a>
+            <a class="@On("Payment")" asp-controller="Payment" asp-action="Index">Платежі</a>
+            <a class="@On("Profile")" asp-controller="Profile" asp-action="Index">Профіль</a>
+        </nav>
+        <div class="me">@name<br />
+            <form asp-controller="Account" asp-action="Logout" method="post"><button class="linkbtn" type="submit">Вийти</button></form>
+        </div>
+    </aside>
+    <main class="main">
+        <partial name="_Flash" />
+        @RenderBody()
+    </main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="~/js/map.js" asp-append-version="true"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

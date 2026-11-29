@@ -1,0 +1,17 @@
+@model AuditViewModel
+@{ ViewData["Title"] = "Журнал аудиту"; }
+<div class="page-head"><div><p class="eyebrow">AUDIT_LOG</p><h1>Журнал аудиту</h1></div><span class="muted small">Показано: @Model.Items.Count (останні 300)</span></div>
+<form method="get" class="filters">
+    <div class="field"><label for="q">Пошук</label><input id="q" name="q" value="@Model.Q" placeholder="дія, опис, email" /></div>
+    <div class="field"><label for="entityType">Об’єкт</label><select id="entityType" name="entityType"><option value="">Усі</option>@foreach (var e in Model.EntityTypes) {<option value="@e" selected="@(Model.EntityType == e)">@e</option>}</select></div>
+    <div class="field"><label for="result">Результат</label><select id="result" name="result"><option value="">Усі</option><option value="success" selected="@(Model.Result == "success")">Успішно</option><option value="failure" selected="@(Model.Result == "failure")">Помилка</option></select></div>
+    <button class="btn btn-dark" type="submit">Знайти</button><a class="btn btn-ghost" asp-action="AuditLogs">Скинути</a>
+</form>
+@if (!Model.Items.Any()) { <div class="table-wrap"><div class="empty"><b>Записів немає</b>Змініть фільтри.</div></div> }
+else {
+<div class="table-wrap"><table class="table">
+    <thead><tr><th>№</th><th>Час</th><th>Користувач</th><th>Дія</th><th>Об’єкт</th><th>Опис</th><th>Результат</th></tr></thead>
+    <tbody>@foreach (var a in Model.Items) {
+        <tr><td>@a.AuditId</td><td class="small">@Ui.Dt(a.CreatedAt)</td><td class="small">@(a.User?.Email ?? "система")</td><td><code>@a.Action</code></td><td class="small">@a.EntityType@(a.EntityId == null ? "" : " #" + a.EntityId)</td><td class="small">@a.Description</td><td>@Ui.Badge("result", a.Result)</td></tr>
+    }</tbody></table></div>
+}

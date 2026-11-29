@@ -1,0 +1,38 @@
+@model VehicleIndexViewModel
+@{
+    var action = (string)ViewContext.RouteData.Values["action"]!;
+    var ctl = (string)ViewContext.RouteData.Values["controller"]!;
+    var f = Model.Filter;
+}
+<form method="get" asp-controller="@ctl" asp-action="@action" class="filters">
+    <div class="field"><label for="q">Реєстраційний номер</label><input id="q" name="Q" value="@f.Q" placeholder="KY-SCOOT-001" /></div>
+    <div class="field"><label for="typeId">Тип</label>
+        <select id="typeId" name="TypeId">
+            <option value="">Усі типи</option>
+            @foreach (var t in Model.Types) { <option value="@t.TypeId" selected="@(f.TypeId == t.TypeId)">@t.TypeName</option> }
+        </select></div>
+    <div class="field"><label for="status">Статус</label>
+        <select id="status" name="Status">
+            <option value="" selected="@(string.IsNullOrEmpty(f.Status))">Усі статуси</option>
+            @foreach (var s in St.Vehicle) { <option value="@s" selected="@(f.Status == s)">@Ui.Label("vehicle", s)</option> }
+        </select></div>
+    <div class="field"><label for="cond">Технічний стан</label>
+        <select id="cond" name="Condition">
+            <option value="">Будь-який</option>
+            @foreach (var s in St.Condition) { <option value="@s" selected="@(f.Condition == s)">@Ui.Label("cond", s)</option> }
+        </select></div>
+    <div class="field"><label for="minb">Заряд від, %</label><input id="minb" type="number" min="0" max="100" name="MinBattery" value="@f.MinBattery" /></div>
+    <input type="hidden" id="lat" name="Lat" value="@f.Lat" /><input type="hidden" id="lon" name="Lon" value="@f.Lon" />
+    <button class="btn btn-dark" type="submit">Знайти</button>
+    <button class="btn btn-outline" type="button" id="nearMe">Поруч зі мною</button>
+    <a class="btn btn-ghost" asp-controller="@ctl" asp-action="@action" >Скинути</a>
+</form>
+<script>
+document.getElementById('nearMe').addEventListener('click', function () {
+  var form = this.closest('form');
+  function go(lat, lon) { document.getElementById('lat').value = lat; document.getElementById('lon').value = lon; form.submit(); }
+  if (!navigator.geolocation) { go(50.4501, 30.5234); return; }
+  navigator.geolocation.getCurrentPosition(function (p) { go(p.coords.latitude, p.coords.longitude); },
+    function () { alert('Не вдалося визначити ваше місцезнаходження. Використано центр Києва (демо).'); go(50.4501, 30.5234); }, { timeout: 6000 });
+});
+</script>

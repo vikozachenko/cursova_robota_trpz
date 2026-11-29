@@ -1,0 +1,15 @@
+<aside class="card map-side stack" id="panel" aria-live="polite">
+    <p class="muted" id="panelEmpty">Натисніть на транспорт на карті — тут з’являться його деталі.</p>
+    <div id="panelBody" class="stack hide">
+        <div class="row between"><span class="eyebrow" style="margin:0">Обрано</span><span id="pStatus" class="badge badge-ok">Доступний</span></div>
+        <div><div id="pReg" style="font-size:30px;font-weight:600;letter-spacing:-.02em"></div><div id="pType" class="muted"></div></div>
+        <div><div class="row between small"><span class="muted">Заряд</span><b id="pBatt"></b></div><div class="bar" style="margin-top:8px"><span id="pBar" style="width:0"></span></div></div>
+        <dl class="kv" style="border-top:1px solid var(--line);padding-top:14px">
+            <dt>Технічний стан</dt><dd id="pCond"></dd>
+            <dt>Оновлено</dt><dd id="pUpd"></dd>
+        </dl>
+        <p id="pNote" class="small hide" style="color:var(--bad)"></p>
+        <a id="pLink" class="btn btn-dark btn-block" href="#">Детальніше</a>
+        <p class="tiny muted">Координати демонстраційні, не GPS-дані.</p>
+    </div>
+</aside>

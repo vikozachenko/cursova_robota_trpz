@@ -1,0 +1,5 @@
+@model VehicleIndexViewModel
+@{ ViewData["Title"] = "Транспорт"; }
+<div class="page-head"><div><p class="eyebrow">UC-14</p><h1>Транспорт</h1></div><a class="btn btn-outline" asp-action="Map">Карта</a></div>
+<partial name="_VehicleFilters" model="Model" />
+<partial name="_VehicleTable" model="Model.Rows" />

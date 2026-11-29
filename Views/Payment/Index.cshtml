@@ -1,0 +1,17 @@
+@model ListViewModel<Payment>
+@{ ViewData["Title"] = "Платежі"; }
+<div class="page-head"><div><p class="eyebrow">Фінанси</p><h1>Мої платежі</h1></div></div>
+@if (!Model.Items.Any())
+{
+    <div class="card empty"><b>Платежів ще немає</b>Вони з’являться після оплати поїздки.</div>
+}
+else
+{
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>Дата</th><th>Поїздка</th><th>Транспорт</th><th>Метод</th><th class="num">Сума</th><th>Результат</th><th>Транзакція</th></tr></thead>
+        <tbody>@foreach (var p in Model.Items) {
+            <tr><td>@Ui.Dt(p.PaymentDate)</td><td><a class="link" asp-controller="Trip" asp-action="Details" asp-route-id="@p.TripId">#@p.TripId</a></td>
+            <td>@p.Trip.Booking.Vehicle.RegistrationNumber</td><td>@Ui.Label("method", p.PaymentMethod)</td><td class="num">@Ui.Money(p.Amount)</td>
+            <td>@Ui.Badge("pay", p.PaymentStatus)</td><td class="tiny muted">@(p.ExternalTransactionId ?? "—")</td></tr>
+        }</tbody></table></div>
+}

@@ -1,0 +1,10 @@
+@model ListViewModel<Trip>
+@{ ViewData["Title"] = "Поїздки"; }
+<div class="page-head"><div><p class="eyebrow">UC-15</p><h1>Поїздки</h1></div><span class="muted small">Показано: @Model.Items.Count</span></div>
+<partial name="_ListFilter" model='("Trips", Model.Status, Model.Q, St.Trip, "trip")' />
+@if (!Model.Items.Any()) {<div class="table-wrap"><div class="empty"><b>Нічого не знайдено</b>Змініть фільтри.</div></div>} else {
+<div class="table-wrap"><table class="table"><thead><tr><th>№</th><th>Клієнт</th><th>Транспорт</th><th>Початок</th><th>Завершення</th><th>Тривалість</th><th>Тариф</th><th class="num">Вартість</th><th>Статус</th><th>Дії оператора</th></tr></thead><tbody>
+@foreach (var t in Model.Items) {
+<tr><td>#@t.TripId</td><td class="small">@t.Booking.User.FullName</td><td><b>@t.Booking.Vehicle.RegistrationNumber</b></td><td class="small">@Ui.Dt(t.StartTime)</td><td class="small">@Ui.Dt(t.EndTime)</td><td>@Ui.Duration(t.StartTime, t.EndTime)</td><td class="small">@t.Tariff.TariffName</td><td class="num">@(t.Status == "completed" ? Ui.Money(t.TotalCost) : "—")</td><td>@Ui.Badge("trip", t.Status)@if (t.EndedBy != null) {<div class="tiny muted" style="margin-top:4px">Завершив: @t.EndedBy.FullName<br />Причина: @t.EndReason</div>}</td>
+<td>@if (t.Status == "active") {<form asp-action="EndTrip" asp-route-id="@t.TripId" method="post" class="row" style="gap:6px;flex-wrap:nowrap"><input class="input" name="reason" placeholder="Причина" required minlength="5" maxlength="255" style="min-width:150px;min-height:36px;padding:6px 10px" /><button class="btn btn-outline btn-sm" type="submit" data-confirm="Примусово завершити поїздку #@t.TripId? Вартість буде розраховано за тарифом.">Завершити</button></form>}</td></tr>}
+</tbody></table></div>}

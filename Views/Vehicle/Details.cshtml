@@ -1,0 +1,103 @@
+@model VehicleDetailsViewModel
+@{
+    var v = Model.Vehicle;
+    ViewData["Title"] = v.RegistrationNumber;
+    bool customer = User.IsInRole(RoleNames.Customer);
+    bool anon = User.Identity?.IsAuthenticated != true;
+}
+<div class="container" style="padding-top:36px">
+    <p class="small"><a class="link" asp-action="Index">← До списку</a></p>
+    <div class="page-head" style="margin-top:12px">
+        <div><p class="eyebrow">@v.VehicleType.TypeName</p><h1>@v.RegistrationNumber</h1></div>
+        <div class="row">@Ui.Badge("vehicle", v.Status) @Ui.Badge("cond", v.TechnicalCondition)</div>
+    </div>
+    <div class="map-wrap">
+        <div class="map-box short"><div id="map" style="height:100%"></div></div>
+        <aside class="card map-side stack">
+            <dl class="kv">
+                <dt>Тип</dt><dd>@v.VehicleType.TypeName</dd>
+                <dt>Статус</dt><dd>@Ui.Label("vehicle", v.Status)</dd>
+                <dt>Заряд</dt><dd>@(v.BatteryLevel == null ? "не ведеться" : v.BatteryLevel + "%")</dd>
+                <dt>Технічний стан</dt><dd>@Ui.Label("cond", v.TechnicalCondition)</dd>
+                <dt>Координати</dt><dd>@Ui.Coord(v.Latitude), @Ui.Coord(v.Longitude)</dd>
+                <dt>Оновлено</dt><dd>@Ui.Dt(v.LocationUpdatedAt)</dd>
+                <dt>Зона</dt><dd>@(Model.ZoneNames.Any() ? string.Join(", ", Model.ZoneNames) : "поза зонами")</dd>
+            </dl>
+            @if (v.BatteryLevel != null) { <div class="bar"><span style="width:@(v.BatteryLevel)%"></span></div> }
+            <p class="tiny muted">Координати демонстраційні, а не результат реального GPS-моніторингу.</p>
+            @if (customer)
+            {
+                if (Model.BlockReason == null)
+                {
+                    <form asp-controller="Booking" asp-action="Create" method="post"><input type="hidden" name="vehicleId" value="@v.VehicleId" /><button class="btn btn-lime btn-block" type="submit">Забронювати</button></form>
+                }
+                else
+                {
+                    <button class="btn btn-dark btn-block" disabled>Бронювання недоступне</button>
+                    <p class="small" style="color:var(--bad)">@Model.BlockReason</p>
+                }
+            }
+            else if (anon)
+            {
+                <a class="btn btn-dark btn-block" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Увійдіть, щоб забронювати</a>
+                @if (Model.BlockReason != null) {<p class="small" style="color:var(--bad)">Зараз бронювання недоступне: @Model.BlockReason</p>}
+            }
+            else if (User.IsInRole(RoleNames.Administrator))
+            {
+                <a class="btn btn-outline btn-block" asp-controller="Admin" asp-action="VehicleEdit" asp-route-id="@v.VehicleId">Редагувати</a>
+            }
+            else if (User.IsInRole(RoleNames.Operator))
+            {
+                if (v.Status == "available")
+                {
+                    <form asp-controller="Operator" asp-action="SetVehicleStatus" asp-route-id="@v.VehicleId" method="post" class="stack" style="gap:10px">
+                        <input type="hidden" name="status" value="unavailable" />
+                        <input class="input" name="reason" placeholder="Причина виведення з обігу" required minlength="5" maxlength="255" />
+                        <button class="btn btn-outline btn-block" type="submit" data-confirm="Вивести транспорт з обігу?">Вивести з обігу</button>
+                    </form>
+                }
+                else if (v.Status == "unavailable")
+                {
+                    <form asp-controller="Operator" asp-action="SetVehicleStatus" asp-route-id="@v.VehicleId" method="post">
+                        <input type="hidden" name="status" value="available" />
+                        <button class="btn btn-lime btn-block" type="submit">Повернути в обіг</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="small muted">Транспорт у статусі «@Ui.Label("vehicle", v.Status)»: оператор може змінювати лише статуси «доступний» і «недоступний».</p>
+                }
+            }
+            else if (User.IsInRole(RoleNames.Technician))
+            {
+                <a class="btn btn-outline btn-block" asp-controller="Technician" asp-action="Create" asp-route-vehicleId="@v.VehicleId">Створити запис обслуговування</a>
+            }
+        </aside>
+    </div>
+    @if (Model.History.Any())
+    {
+        <h2 style="margin:36px 0 16px;font-size:24px">Історія обслуговування</h2>
+        <div class="table-wrap"><table class="table">
+            <thead><tr><th>Дата</th><th>Роботи</th><th>Статус</th><th>Працівник</th><th>Результат</th></tr></thead>
+            <tbody>@foreach (var m in Model.History) {
+                <tr><td>@Ui.Dt(m.MaintenanceDate)</td><td>@Ui.Label("work", m.WorkType)</td><td>@Ui.Badge("maint", m.Status)</td><td>@m.User.FullName</td><td>@(m.Result ?? "—")</td></tr>
+            }</tbody></table></div>
+    }
+</div>
+@section Scripts {
+@if (v.Latitude != null && v.Longitude != null)
+{
+<script>
+  var map = Mobi.createMap('map');
+  Mobi.loadZones(map);
+  var v = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new { status = v.Status, type = v.VehicleType.TypeName }));
+  var pos = [@Ui.Coord(v.Latitude), @Ui.Coord(v.Longitude)];
+  Mobi.marker(map, pos, v.status, v.type);
+  map.setView(pos, 16);
+</script>
+}
+else
+{
+<script>document.getElementById('map').innerHTML = '<p class="empty">Координати транспорту невідомі.</p>';</script>
+}
+}

@@ -1,0 +1,7 @@
+@{ ViewData["Title"] = "Помилка"; }
+<div class="container" style="padding:80px 20px;max-width:640px">
+    <p class="eyebrow">Помилка @ViewBag.Code</p>
+    <h1>@ViewBag.Message</h1>
+    <p class="muted" style="margin:16px 0 28px">Якщо проблема повторюється, повідомте адміністратора сервісу.</p>
+    <a class="btn btn-dark" asp-controller="Home" asp-action="Index">На головну</a>
+</div>

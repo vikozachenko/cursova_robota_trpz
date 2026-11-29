@@ -1,0 +1,86 @@
+@model TripDetailsViewModel
+@{
+    var t = Model.Trip;
+    ViewData["Title"] = "Поїздка #" + t.TripId;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+<p class="small"><a class="link" asp-action="Index">← До історії</a></p>
+<div class="page-head" style="margin-top:10px"><div><p class="eyebrow">Поїздка #@t.TripId</p><h1>@t.Booking.Vehicle.RegistrationNumber</h1></div>@Ui.Badge("trip", t.Status)</div>
+
+@if (t.Status == "active")
+{
+    <section class="card-dark" style="margin-bottom:20px">
+        <div class="row between">
+            <div><div class="small" style="color:#BFC7C1">Тривалість</div><div class="timer" id="elapsed" data-start="@DateTime.SpecifyKind(t.StartTime, DateTimeKind.Utc).ToString("o")" data-sp="@t.Tariff.StartPrice.ToString("0.00", inv)" data-pp="@t.Tariff.PricePerUnit.ToString("0.00", inv)">—</div></div>
+            <div><div class="small" style="color:#BFC7C1">Вартість зараз</div><div class="timer" style="color:var(--lime)" id="liveCost">@Ui.Money(Model.LiveCost)</div></div>
+            <div class="small" style="color:#BFC7C1;max-width:260px">Тариф «@t.Tariff.TariffName»: старт @Ui.Money(t.Tariff.StartPrice) + @Ui.Money(t.Tariff.PricePerUnit)/хв (округлення хвилин угору).</div>
+        </div>
+    </section>
+
+    <section class="card stack">
+        <h3 style="margin:0">Завершення поїздки</h3>
+        <p class="muted small">Завершити можна лише в зоні паркування (темно-зелена). У прототипі позицію обирає користувач на карті — це імітація GPS. Обмежені зони (червоні) заборонені.</p>
+        <div class="row" id="shortcuts"></div>
+        <div class="map-box short"><div id="map" style="height:100%"></div></div>
+        <div id="verdict" class="small muted">Клікніть на карті, щоб обрати місце завершення.</div>
+        <form asp-action="End" method="post" class="row">
+            <input type="hidden" name="TripId" value="@t.TripId" />
+            <input type="hidden" name="Latitude" id="lat" /><input type="hidden" name="Longitude" id="lon" />
+            <button class="btn btn-dark" id="endBtn" type="submit" disabled data-confirm="Завершити поїздку в обраному місці?">Завершити поїздку</button>
+        </form>
+    </section>
+}
+else
+{
+    <div class="grid-2">
+        <section class="card"><h3>Підсумок</h3>
+            <dl class="kv">
+                <dt>Транспорт</dt><dd>@t.Booking.Vehicle.RegistrationNumber (@t.Booking.Vehicle.VehicleType.TypeName)</dd>
+                <dt>Початок</dt><dd>@Ui.Dt(t.StartTime)</dd><dt>Завершення</dt><dd>@Ui.Dt(t.EndTime)</dd>
+                <dt>Тривалість</dt><dd>@Ui.Duration(t.StartTime, t.EndTime)</dd>
+                <dt>Зона початку</dt><dd>@t.StartZone.ZoneName</dd><dt>Зона завершення</dt><dd>@(t.EndZone?.ZoneName ?? "—")</dd>
+                <dt>Тариф</dt><dd>@t.Tariff.TariffName</dd>
+                <dt>Вартість</dt><dd><b style="font-size:20px">@Ui.Money(t.TotalCost)</b></dd>
+            </dl></section>
+        @if (t.EndedByUserId != null) { <section class="card"><h3>Поїздку завершив оператор</h3><p class="muted">Причина: @t.EndReason</p></section> }
+        <section class="card"><h3>Оплата</h3>
+            @if (Model.Paid) { <p>@Ui.Badge("pay", "successful") Поїздку сплачено.</p> }
+            else { <p class="muted" style="margin-bottom:14px">Поїздку ще не сплачено.</p><a class="btn btn-lime" asp-controller="Payment" asp-action="Pay" asp-route-tripId="@t.TripId">Оплатити @Ui.Money(t.TotalCost)</a> }
+            @if (t.Payments.Any())
+            {
+                <h3 style="margin-top:22px;font-size:16px">Спроби оплати</h3>
+                <div class="stack" style="gap:8px">@foreach (var p in t.Payments.OrderBy(p => p.PaymentDate)) {
+                    <div class="row between small"><span>@Ui.Dt(p.PaymentDate) · @Ui.Label("method", p.PaymentMethod)</span>@Ui.Badge("pay", p.PaymentStatus)</div>
+                }</div>
+            }
+        </section>
+    </div>
+}
+
+@section Scripts {
+@if (t.Status == "active")
+{
+<script>
+  (function () {
+    var el = document.getElementById('elapsed');
+    var start = new Date(el.dataset.start), sp = parseFloat(el.dataset.sp), pp = parseFloat(el.dataset.pp);
+    function tick() {
+      var sec = Math.max(0, Math.floor((Date.now() - start) / 1000));
+      el.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+      var units = Math.max(1, Math.ceil(sec / 60));
+      document.getElementById('liveCost').textContent = (sp + pp * units).toFixed(2).replace('.', ',') + ' ₴';
+    }
+    tick(); setInterval(tick, 1000);
+    var verdict = document.getElementById('verdict'), btn = document.getElementById('endBtn');
+    Mobi.picker({
+      el: 'map', start: [@Ui.Coord(t.StartLatitude), @Ui.Coord(t.StartLongitude)], shortcuts: document.getElementById('shortcuts'),
+      onPick: function (lat, lon, info) {
+        document.getElementById('lat').value = lat.toFixed(6); document.getElementById('lon').value = lon.toFixed(6);
+        verdict.textContent = info.text; verdict.style.color = info.ok ? 'var(--olive-d)' : 'var(--bad)';
+        btn.disabled = !info.ok;
+      }
+    });
+  })();
+</script>
+}
+}

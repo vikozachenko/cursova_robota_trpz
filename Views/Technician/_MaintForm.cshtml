@@ -1,0 +1,32 @@
+@model MaintenancePage
+@{ var done = Model.Existing?.Status is "completed" or "cancelled"; var isTech = User.IsInRole(RoleNames.Technician); var ro = done || !isTech; }
+<section class="card" style="max-width:820px">
+<form asp-action="@(Model.Existing == null ? "Create" : "Edit")" method="post" novalidate>
+    <div asp-validation-summary="All" class="validation-summary-errors"></div>
+    <input type="hidden" asp-for="Form.MaintenanceId" />
+    <fieldset disabled="@ro" style="border:0;padding:0;margin:0">
+    <div class="form-grid">
+        <div class="field"><label asp-for="Form.VehicleId"></label>
+            @if (Model.Existing != null) {<input value="@Model.Existing.Vehicle.RegistrationNumber" disabled /><input type="hidden" asp-for="Form.VehicleId" />}
+            else {<select asp-for="Form.VehicleId" asp-items='Model.Vehicles.Select(v => new SelectListItem(v.RegistrationNumber + " · " + Ui.Label("vehicle", v.Status), v.VehicleId.ToString()))'><option value="">— оберіть —</option></select>}
+            <span asp-validation-for="Form.VehicleId" class="field-validation-error"></span></div>
+        <div class="field"><label asp-for="Form.WorkType"></label><select asp-for="Form.WorkType" asp-items='Ui.Items("work", St.WorkType)'></select></div>
+        <div class="field"><label asp-for="Form.Status"></label><select asp-for="Form.Status" asp-items='Ui.Items("maint", St.Maint)'></select></div>
+    </div>
+    <div class="field"><label asp-for="Form.ProblemDescription"></label><textarea asp-for="Form.ProblemDescription" rows="3" maxlength="2000"></textarea></div>
+    <div class="field"><label asp-for="Form.WorkDescription"></label><textarea asp-for="Form.WorkDescription" rows="3" maxlength="2000"></textarea></div>
+    <div class="field"><label asp-for="Form.Result"></label><input asp-for="Form.Result" maxlength="255" /></div>
+    <h3 style="margin:20px 0 6px;font-size:16px">Стан транспорту після робіт</h3>
+    <p class="tiny muted" style="margin-bottom:12px">Застосовується при статусі «Завершено» (UC-20). Транспорт із несправним станом не може стати «доступним».</p>
+    <div class="form-grid">
+        <div class="field"><label asp-for="Form.NewVehicleStatus"></label><select asp-for="Form.NewVehicleStatus" asp-items='Ui.Items("vehicle", new[] { "available", "unavailable", "maintenance" })'><option value="">— автоматично —</option></select></div>
+        <div class="field"><label asp-for="Form.NewCondition"></label><select asp-for="Form.NewCondition" asp-items='Ui.Items("cond", St.Condition)'><option value="">— без змін —</option></select></div>
+        <div class="field"><label asp-for="Form.NewBattery"></label><input asp-for="Form.NewBattery" type="number" min="0" max="100" /><span asp-validation-for="Form.NewBattery" class="field-validation-error"></span></div>
+    </div>
+    </fieldset>
+    <div class="row">
+        @if (!ro) {<button class="btn btn-dark" type="submit">Зберегти</button>}
+        <a class="btn btn-ghost" asp-action="Maintenance">До журналу</a>
+    </div>
+    @if (done) {<p class="tiny muted" style="margin-top:12px">Запис закрито — редагування недоступне.</p>}
+</form></section>

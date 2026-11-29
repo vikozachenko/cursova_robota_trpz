@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+.DS_Store
+# секрети та локальні налаштування
+appsettings.*.local.json
+*.env
+.env*
+secrets.json
+# резервні копії бази
+*_backup*.sql
+*.dump

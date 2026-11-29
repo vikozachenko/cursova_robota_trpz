@@ -1,0 +1,40 @@
+@model PayPageViewModel
+@{ ViewData["Title"] = "Оплата"; var t = Model.Trip; var paid = t.Payments.Any(p => p.PaymentStatus == "successful"); }
+<p class="small"><a class="link" asp-controller="Trip" asp-action="Details" asp-route-id="@t.TripId">← До поїздки</a></p>
+<div class="page-head" style="margin-top:10px"><div><p class="eyebrow">Демонстраційна оплата</p><h1>Оплата поїздки #@t.TripId</h1></div></div>
+<div class="grid-2">
+    <section class="card">
+        <h3>@(paid ? "Сплачено" : "До сплати")</h3>
+        <div class="timer" style="margin:6px 0 10px">@Ui.Money(t.TotalCost)</div>
+        <dl class="kv"><dt>Транспорт</dt><dd>@t.Booking.Vehicle.RegistrationNumber</dd><dt>Тривалість</dt><dd>@Ui.Duration(t.StartTime, t.EndTime)</dd><dt>Тариф</dt><dd>@t.Tariff.TariffName</dd></dl>
+        @if (t.Payments.Any())
+        {
+            <h3 style="margin-top:22px;font-size:16px">Попередні спроби</h3>
+            <div class="stack" style="gap:8px">@foreach (var p in t.Payments.OrderBy(p => p.PaymentDate)) {
+                <div class="row between small"><span>@Ui.Dt(p.PaymentDate) · @Ui.Label("method", p.PaymentMethod)</span>@Ui.Badge("pay", p.PaymentStatus)</div>
+            }</div>
+        }
+    </section>
+    <section class="card">
+        @if (paid)
+        {
+            <p>@Ui.Badge("pay", "successful") Поїздку вже сплачено.</p>
+        }
+        else
+        {
+            <form asp-action="Pay" method="post">
+                <input type="hidden" name="TripId" value="@t.TripId" />
+                <h3>Спосіб оплати</h3>
+                <div class="radio-cards">
+                    @foreach (var m in St.PayMethod)
+                    {
+                        <label><input type="radio" name="Method" value="@m" checked="@(m == "bank_card")" /><span>@Ui.Label("method", m)</span></label>
+                    }
+                </div>
+                <div class="check"><input type="checkbox" id="sim" name="SimulateSuccess" value="true" checked /><input type="hidden" name="SimulateSuccess" value="false" /><label for="sim">Імітувати успішну оплату (зніміть позначку, щоб перевірити невдалу спробу)</label></div>
+                <p class="tiny muted" style="margin-bottom:16px">Це навчальний прототип: реальні платежі не проводяться, номери карток не вводяться й не зберігаються.</p>
+                <button class="btn btn-dark btn-block" type="submit">Сплатити @Ui.Money(t.TotalCost)</button>
+            </form>
+        }
+    </section>
+</div>

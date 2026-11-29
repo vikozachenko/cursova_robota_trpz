@@ -1,0 +1,15 @@
+@model StatsResult
+<div class="grid-kpi">
+    <div class="kpi"><b>@Model.Users</b><span>користувачів</span></div>
+    <div class="kpi"><b>@Model.Vehicles</b><span>одиниць транспорту</span></div>
+    <div class="kpi"><b>@Model.AvailableVehicles</b><span>доступного транспорту</span></div>
+    <div class="kpi"><b>@Model.ActiveBookings</b><span>активних бронювань</span></div>
+    <div class="kpi kpi-dark"><b>@Model.ActiveTrips</b><span>активних поїздок</span></div>
+    <div class="kpi"><b>@Model.CompletedTrips</b><span>завершених поїздок (період)</span></div>
+    <div class="kpi kpi-lime"><b>@Ui.Money(Model.Revenue)</b><span>дохід (успішні платежі)</span></div>
+    <div class="kpi"><b>@Model.FailedPayments</b><span>невдалих платежів</span></div>
+    <div class="kpi"><b>@Model.LowBattery</b><span>з низьким зарядом</span></div>
+    <div class="kpi"><b>@Model.Faulty</b><span>несправних</span></div>
+    <div class="kpi"><b>@Model.MaintenanceInPeriod</b><span>обслуговувань (період)</span></div>
+    <div class="kpi"><b>@Model.MaintenanceInProgress</b><span>обслуговувань у роботі</span></div>
+</div>

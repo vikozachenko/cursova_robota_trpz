@@ -1,0 +1,57 @@
+@model BookingIndexViewModel
+@{ ViewData["Title"] = "Мої бронювання"; var now = DateTime.UtcNow; }
+<div class="page-head"><div><p class="eyebrow">Бронювання</p><h1>Мої бронювання</h1></div>
+    <a class="btn btn-lime" asp-controller="Vehicle" asp-action="Index">Забронювати транспорт</a></div>
+
+@foreach (var b in Model.Bookings.Where(x => x.Status == "active" && x.ExpirationTime > now))
+{
+    var exp = DateTime.SpecifyKind(b.ExpirationTime, DateTimeKind.Utc).ToString("o");
+    <section class="card stack" style="margin-bottom:20px;background:var(--lime-soft);border-color:var(--lime-soft)">
+        <div class="row between">
+            <div><span class="badge badge-ok">Активне</span>
+                <div style="font-size:28px;font-weight:600;margin:12px 0 2px">@b.Vehicle.RegistrationNumber</div>
+                <div class="small muted">@b.Vehicle.VehicleType.TypeName · до @Ui.Time(b.ExpirationTime)</div></div>
+            <div><div class="small muted">Залишилось</div><div class="timer" data-expire="@exp">—</div></div>
+        </div>
+        <div class="row" style="align-items:flex-end">
+            <form asp-controller="Trip" asp-action="Start" method="post" class="row" style="align-items:flex-end;flex:1 1 360px">
+                <input type="hidden" name="bookingId" value="@b.BookingId" />
+                <div class="field" style="margin:0;flex:1 1 240px"><label for="tariff@(b.BookingId)">Тариф</label>
+                    <select id="tariff@(b.BookingId)" name="tariffId">
+                        @foreach (var t in Model.Tariffs) { <option value="@t.TariffId">@t.TariffName — @Ui.Money(t.StartPrice) + @Ui.Money(t.PricePerUnit)/хв</option> }
+                    </select></div>
+                <button class="btn btn-dark" type="submit" disabled="@(!Model.Tariffs.Any())">Розпочати поїздку</button>
+            </form>
+            <form asp-action="Cancel" method="post"><input type="hidden" name="id" value="@b.BookingId" />
+                <button class="btn btn-danger" type="submit" data-confirm="Скасувати бронювання?">Скасувати</button></form>
+        </div>
+    </section>
+}
+
+@if (!Model.Bookings.Any())
+{
+    <div class="card empty"><b>Бронювань ще немає</b>Оберіть транспорт на карті, щоб забронювати.</div>
+}
+else
+{
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>№</th><th>Транспорт</th><th>Створено</th><th>Діє до</th><th>Статус</th><th>Поїздка</th></tr></thead>
+        <tbody>@foreach (var b in Model.Bookings) {
+            var status = b.Status == "active" && b.ExpirationTime <= now ? "expired" : b.Status;
+            <tr><td>#@b.BookingId</td><td><b>@b.Vehicle.RegistrationNumber</b><div class="tiny muted">@b.Vehicle.VehicleType.TypeName</div></td>
+            <td>@Ui.Dt(b.CreationDate)</td><td>@Ui.Dt(b.ExpirationTime)</td><td>@Ui.Badge("booking", status)@if (b.CancelReason != null) {<div class="tiny muted" style="margin-top:4px">Скасовано оператором.<br />Причина: @b.CancelReason</div>}</td>
+            <td>@if (b.Trip != null) {<a class="link" asp-controller="Trip" asp-action="Details" asp-route-id="@b.Trip.TripId">#@b.Trip.TripId</a>} else {<span class="muted">—</span>}</td></tr>
+        }</tbody></table></div>
+}
+@section Scripts {
+<script>
+  function tick() {
+    document.querySelectorAll('[data-expire]').forEach(function (el) {
+      var left = Math.max(0, Math.floor((new Date(el.dataset.expire) - new Date()) / 1000));
+      el.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+      if (left === 0 && !window.__reloaded) { window.__reloaded = true; setTimeout(function () { location.reload(); }, 1500); }
+    });
+  }
+  tick(); setInterval(tick, 1000);
+</script>
+}

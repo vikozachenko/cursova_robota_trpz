@@ -1,0 +1,24 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Огляд"; }
+<div class="page-head"><div><p class="eyebrow">Адміністратор</p><h1>Огляд системи</h1></div>
+    <a class="btn btn-dark" asp-controller="Statistics" asp-action="Index">Детальна статистика</a></div>
+<partial name="_StatKpis" model="Model.Stats" />
+<p class="tiny muted" style="margin:10px 0 24px">Підсумки за весь час. Вартість і доходи — лише за успішними платежами.</p>
+<div class="grid-2">
+    <section class="card"><h3>Швидкі дії</h3>
+        <div class="row">
+            <a class="btn btn-outline btn-sm" asp-action="UserCreate">Новий користувач</a>
+            <a class="btn btn-outline btn-sm" asp-action="VehicleCreate">Додати транспорт</a>
+            <a class="btn btn-outline btn-sm" asp-action="TariffCreate">Новий тариф</a>
+            <a class="btn btn-outline btn-sm" asp-action="ZoneCreate">Нова зона</a>
+        </div></section>
+    <section class="card"><h3>Парк за статусами</h3><partial name="_HBars" model="Model.Stats.VehiclesByStatus" /></section>
+</div>
+<section class="card" style="margin-top:16px">
+    <div class="row between" style="margin-bottom:12px"><h3 style="margin:0">Останні події</h3><a class="link" asp-action="AuditLogs">Журнал аудиту</a></div>
+    <div class="table-wrap" style="border:0"><table class="table">
+        <thead><tr><th>Час</th><th>Користувач</th><th>Дія</th><th>Опис</th><th>Результат</th></tr></thead>
+        <tbody>@foreach (var a in Model.Recent) {
+            <tr><td class="small">@Ui.Dt(a.CreatedAt)</td><td class="small">@(a.User?.Email ?? "система")</td><td><code>@a.Action</code></td><td class="small">@a.Description</td><td>@Ui.Badge("result", a.Result)</td></tr>
+        }</tbody></table></div>
+</section>

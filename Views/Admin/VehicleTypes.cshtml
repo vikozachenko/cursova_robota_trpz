@@ -1,0 +1,6 @@
+@model List<VehicleType>
+@{ ViewData["Title"] = "Типи транспорту"; }
+<div class="page-head"><div><p class="eyebrow">Довідник VEHICLE_TYPE</p><h1>Типи транспорту</h1></div><a class="btn btn-dark" asp-action="VehicleTypeCreate">Додати тип</a></div>
+<div class="table-wrap"><table class="table">
+    <thead><tr><th>ID</th><th>Назва</th><th>Опис</th><th class="num">Одиниць</th><th></th></tr></thead>
+    <tbody>@foreach (var t in Model) {<tr><td>@t.TypeId</td><td><b>@t.TypeName</b></td><td>@t.Description</td><td class="num">@t.Vehicles.Count</td><td class="num"><a class="btn btn-outline btn-sm" asp-action="VehicleTypeEdit" asp-route-id="@t.TypeId">Редагувати</a></td></tr>}</tbody></table></div>

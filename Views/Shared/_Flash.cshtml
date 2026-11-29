@@ -1,0 +1,8 @@
+@if (TempData["ok"] is string okMsg)
+{
+    <div class="flash flash-ok" role="status"><span>@okMsg</span><button type="button" aria-label="Закрити">&times;</button></div>
+}
+@if (TempData["err"] is string errMsg)
+{
+    <div class="flash flash-err" role="alert"><span>@errMsg</span><button type="button" aria-label="Закрити">&times;</button></div>
+}

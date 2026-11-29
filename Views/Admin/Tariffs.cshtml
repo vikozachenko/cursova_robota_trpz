@@ -1,0 +1,15 @@
+@model List<Tariff>
+@{ ViewData["Title"] = "Тарифи"; var now = DateTime.UtcNow; }
+<div class="page-head"><div><p class="eyebrow">UC-13</p><h1>Тарифи</h1></div><a class="btn btn-dark" asp-action="TariffCreate">Новий тариф</a></div>
+<div class="table-wrap"><table class="table">
+    <thead><tr><th>ID</th><th>Назва</th><th class="num">Старт</th><th class="num">За хвилину</th><th>Діє з</th><th>Діє до</th><th>Статус</th><th></th></tr></thead>
+    <tbody>@foreach (var t in Model) {
+        <tr><td>@t.TariffId</td><td><b>@t.TariffName</b></td><td class="num">@Ui.Money(t.StartPrice)</td><td class="num">@Ui.Money(t.PricePerUnit)</td>
+        <td class="small">@Ui.Dt(t.ValidFrom)</td><td class="small">@(t.ValidUntil == null ? "безстроково" : Ui.Dt(t.ValidUntil))</td>
+        <td>@Ui.Badge("tariff", t.Status)@if (t.Status == "active" && TariffService.IsValidNow(t, now) == false) {<span class="tiny muted"> (поза строком дії)</span>}</td>
+        <td class="num row" style="justify-content:flex-end"><a class="btn btn-outline btn-sm" asp-action="TariffEdit" asp-route-id="@t.TariffId">Редагувати</a>
+            <form asp-action="TariffStatus" method="post"><input type="hidden" name="id" value="@t.TariffId" />
+                @if (t.Status == "active") {<input type="hidden" name="status" value="inactive" /><button class="btn btn-danger btn-sm" type="submit" data-confirm="Деактивувати тариф?">Деактивувати</button>}
+                else {<input type="hidden" name="status" value="active" /><button class="btn btn-lime btn-sm" type="submit">Активувати</button>}</form></td></tr>
+    }</tbody></table></div>
+<p class="small muted" style="margin-top:14px">Якщо тариф уже використовувався в поїздках, зміна цін створює нову версію тарифу, а попередня деактивується — вартість історичних поїздок не змінюється.</p>

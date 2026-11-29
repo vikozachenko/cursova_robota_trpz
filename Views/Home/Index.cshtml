@@ -1,0 +1,154 @@
+@model HomeViewModel
+@{ ViewData["Title"] = "Шеринг мікротранспорту · Київ"; }
+
+<section class="hero">
+    <div class="container">
+        <div class="grow" style="flex-basis:560px">
+            <p class="eyebrow">Шеринг мікротранспорту · Київ</p>
+            <h1>Місто — <span class="serif">за кілька</span> хвилин</h1>
+            <p class="hero-lead">Знайдіть найближчий електросамокат чи велосипед на карті, забронюйте його та їдьте. Вартість рахується автоматично, оплата — в одному місці.</p>
+            <form method="get" asp-controller="Vehicle" asp-action="Index" class="searchbar">
+                <label for="hq" class="hide">Пошук транспорту</label>
+                <input id="hq" name="Q" type="search" placeholder="Номер, наприклад KY-SCOOT-004" />
+                <button class="btn btn-lime" type="submit">Знайти транспорт</button>
+            </form>
+        </div>
+        <div class="grow" style="flex-basis:360px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+            <div class="stat"><b>@Model.Available</b><span>доступних зараз</span></div>
+            <div class="stat stat-dark"><b>@Model.Total</b><span>одиниць у парку</span></div>
+            <div class="stat"><b>@Model.Types</b><span>типи транспорту</span></div>
+            <div class="stat stat-lime"><b>@Model.Zones</b><span>активних зон</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="map">
+    <div class="container">
+        <div class="map-wrap">
+            <div class="map-box">
+                <div class="map-legend">
+                    <span><i style="background:#C6D58A;border:1px solid #7E9444"></i>Дозволена зона</span>
+                    <span><i style="background:#4F6B2A"></i>Паркування</span>
+                    <span><i style="background:#E7C9BF;border:1px solid #B5533C"></i>Обмежена зона</span>
+                </div>
+                <div id="vehicleMap" style="height:100%;width:100%"></div>
+            </div>
+            <aside class="card map-side stack" id="panel" aria-live="polite">
+                <p class="muted" id="panelEmpty">Оберіть транспорт на карті або в списку нижче — тут з’являться деталі.</p>
+                <div id="panelBody" class="stack hide">
+                    <div class="row between"><span class="eyebrow" style="margin:0">Обрано</span><span id="pStatus" class="badge badge-ok">Доступний</span></div>
+                    <div><div id="pReg" style="font-size:30px;font-weight:600;letter-spacing:-.02em"></div><div id="pType" class="muted"></div></div>
+                    <div><div class="row between small"><span class="muted">Заряд</span><b id="pBatt"></b></div><div class="bar" style="margin-top:8px"><span id="pBar" style="width:0"></span></div></div>
+                    <dl class="kv" style="border-top:1px solid var(--line);padding-top:14px">
+                        <dt>Технічний стан</dt><dd id="pCond"></dd>
+                        <dt>Оновлено</dt><dd id="pUpd"></dd>
+                    </dl>
+                    <a id="pLink" class="btn btn-dark btn-block" href="#">Переглянути та забронювати</a>
+                    <p class="tiny muted">Для бронювання потрібно увійти. Координати демонстраційні, не GPS-дані.</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="fleet">
+    <div class="container">
+        <div class="row between" style="margin-bottom:24px">
+            <h2>Транспорт поруч</h2>
+            <div class="chips" role="group" aria-label="Фільтр за типом" id="chips">
+                <button type="button" class="chip on" data-type="">Усі</button>
+                @foreach (var t in Model.Vehicles.Select(v => v.VehicleType).DistinctBy(t => t.TypeId).OrderBy(t => t.TypeId))
+                {
+                    <button type="button" class="chip" data-type="@t.TypeId">@t.TypeName</button>
+                }
+            </div>
+        </div>
+        @if (!Model.Vehicles.Any())
+        {
+            <div class="card empty"><b>Зараз немає доступного транспорту</b>Спробуйте пізніше.</div>
+        }
+        else
+        {
+            <div class="grid-auto" id="cards">
+                @foreach (var v in Model.Vehicles)
+                {
+                    <article class="vcard" data-type="@v.TypeId" data-id="@v.VehicleId">
+                        <div class="row between"><span class="small muted">@v.VehicleType.TypeName</span>@Ui.Badge("vehicle", v.Status)</div>
+                        <div class="reg">@v.RegistrationNumber</div>
+                        <div>
+                            <div class="row between small muted" style="margin-bottom:6px"><span>Заряд</span><b style="color:var(--ink)">@(v.BatteryLevel == null ? "немає" : v.BatteryLevel + "%")</b></div>
+                            @if (v.BatteryLevel != null) { <div class="bar"><span style="width:@(v.BatteryLevel)%"></span></div> }
+                        </div>
+                        <div class="row">
+                            <button type="button" class="btn btn-outline btn-sm grow show-on-map" data-id="@v.VehicleId">На карті</button>
+                            <a class="btn btn-dark btn-sm grow" asp-controller="Vehicle" asp-action="Details" asp-route-id="@v.VehicleId">Детальніше</a>
+                        </div>
+                    </article>
+                }
+            </div>
+            <p style="margin-top:20px"><a class="link" asp-controller="Vehicle" asp-action="Index">Весь транспорт із фільтрами →</a></p>
+        }
+    </div>
+</section>
+
+<section class="section-dark" id="how">
+    <div class="container">
+        <h2 style="max-width:640px;margin-bottom:40px;font-size:42px">Від реєстрації до оплати — п’ять кроків</h2>
+        <ol class="steps">
+            <li><b>01</b><h3>Реєстрація</h3><p>Обліковий запис на email. Пароль зберігається лише у вигляді хешу.</p></li>
+            <li><b>02</b><h3>Пошук на карті</h3><p>Фільтри за типом, статусом і рівнем заряду.</p></li>
+            <li><b>03</b><h3>Бронювання</h3><p>Транспорт закріплюється за вами на обмежений час.</p></li>
+            <li><b>04</b><h3>Поїздка</h3><p>Старт і фініш фіксуються, зона паркування перевіряється.</p></li>
+            <li><b>05</b><h3>Оплата</h3><p>Сума рахується за тарифом. Демонстраційний платіж, без реальних карток.</p></li>
+        </ol>
+    </div>
+</section>
+
+<section class="section" id="tariffs" style="padding:64px 0">
+    <div class="container">
+        <h2>Тарифи</h2>
+        <p class="muted" style="margin:10px 0 28px">Вартість = старт + ціна за хвилину × тривалість. Діє той тариф, який ви обираєте перед початком поїздки.</p>
+        <div class="grid-auto" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+            @for (int i = 0; i < Model.Tariffs.Count; i++)
+            {
+                var t = Model.Tariffs[i];
+                <div class="tariff @(i == 1 ? "hl" : "")">
+                    <div class="small">@t.TariffName</div>
+                    <div class="price">@Ui.Money(t.PricePerUnit)<span class="small muted" style="font-weight:400"> / хв</span></div>
+                    <div class="small">старт @Ui.Money(t.StartPrice)</div>
+                </div>
+            }
+            @if (!Model.Tariffs.Any()) { <div class="card empty">Активних тарифів зараз немає.</div> }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+(function () {
+  var panel = { empty: document.getElementById('panelEmpty'), body: document.getElementById('panelBody') };
+  function show(v) {
+    panel.empty.classList.add('hide'); panel.body.classList.remove('hide');
+    document.getElementById('pReg').textContent = v.reg;
+    document.getElementById('pType').textContent = v.type;
+    var s = document.getElementById('pStatus'); s.textContent = v.statusLabel;
+    document.getElementById('pBatt').textContent = v.battery == null ? 'немає' : v.battery + '%';
+    var bar = document.getElementById('pBar'); bar.style.width = (v.battery == null ? 0 : v.battery) + '%';
+    document.getElementById('pCond').textContent = v.conditionLabel;
+    document.getElementById('pUpd').textContent = v.updated;
+    document.getElementById('pLink').href = '/Vehicle/Details/' + v.id;
+  }
+  var vm = Mobi.vehicleMap({ el: 'vehicleMap', url: '/api/vehicles', onSelect: show });
+  document.getElementById('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    document.querySelectorAll('#chips .chip').forEach(function (c) { c.classList.toggle('on', c === b); });
+    var t = b.getAttribute('data-type');
+    document.querySelectorAll('#cards .vcard').forEach(function (c) { c.classList.toggle('hide', !!t && c.getAttribute('data-type') !== t); });
+    vm.setType(t);
+  });
+  document.querySelectorAll('.show-on-map').forEach(function (b) {
+    b.addEventListener('click', function () { vm.select(parseInt(b.getAttribute('data-id'), 10), true); document.getElementById('vehicleMap').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  });
+})();
+</script>
+}

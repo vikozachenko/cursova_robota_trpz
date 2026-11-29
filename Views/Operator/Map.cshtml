@@ -1,0 +1,8 @@
+@{ ViewData["Title"] = "Карта парку"; }
+<div class="page-head"><div><p class="eyebrow">UC-14</p><h1>Карта парку</h1></div><a class="btn btn-outline" asp-action="Vehicles">Список</a></div>
+<div class="map-wrap">
+    <div class="map-box" style="flex:3 1 480px;height:calc(100vh - 220px);min-height:420px"><div id="map" style="height:100%"></div></div>
+    <partial name="_VehiclePanel" />
+</div>
+<p class="tiny muted" style="margin-top:10px">Позначки показують усі одиниці з координатами. Колір залежить від статусу; координати демонстраційні.</p>
+@section Scripts { <script>Mobi.vehicleMap({ el: 'map', url: '/api/vehicles?scope=all', onSelect: Mobi.showVehicle });</script> }

@@ -1,0 +1,13 @@
+@model IEnumerable<LabelCount>
+@{ var useAmount = true; var max = Model.Any() ? Math.Max(1m, Model.Max(x => useAmount ? x.Amount : x.Count)) : 1m; }
+@if (!Model.Any()) { <p class="muted small">Немає даних за обраний період.</p> }
+else
+{
+    <div class="cols">
+    @foreach (var x in Model)
+    {
+        var val = useAmount ? x.Amount : x.Count;
+        <div class="col"><b>@(useAmount ? Ui.Money(x.Amount).Replace(" ₴", "") : x.Count.ToString())</b><div class="cbar @(useAmount ? "alt" : "")" style="height:@((int)(val * 100m / max))%"></div><span class="muted">@x.Label</span></div>
+    }
+    </div>
+}

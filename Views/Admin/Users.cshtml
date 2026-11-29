@@ -1,0 +1,21 @@
+@model UsersViewModel
+@{ ViewData["Title"] = "Користувачі"; long.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var meId); }
+<div class="page-head"><div><p class="eyebrow">UC-11</p><h1>Користувачі</h1></div><a class="btn btn-dark" asp-action="UserCreate">Створити обліковий запис</a></div>
+<form method="get" class="filters">
+    <div class="field"><label for="q">Пошук</label><input id="q" name="q" value="@Model.Q" placeholder="ім’я, email, телефон" /></div>
+    <div class="field"><label for="roleId">Роль</label><select id="roleId" name="roleId"><option value="">Усі ролі</option>@foreach (var r in Model.Roles) {<option value="@r.RoleId" selected="@(Model.RoleId == r.RoleId)">@Ui.Label("role", r.RoleName)</option>}</select></div>
+    <div class="field"><label for="status">Статус</label><select id="status" name="status"><option value="">Усі</option>@foreach (var s in St.Account) {<option value="@s" selected="@(Model.Status == s)">@Ui.Label("acct", s)</option>}</select></div>
+    <button class="btn btn-dark" type="submit">Знайти</button><a class="btn btn-ghost" asp-action="Users">Скинути</a>
+</form>
+@if (!Model.Users.Any()) { <div class="table-wrap"><div class="empty"><b>Нічого не знайдено</b>Змініть параметри пошуку.</div></div> }
+else {
+<div class="table-wrap"><table class="table">
+    <thead><tr><th>ID</th><th>Користувач</th><th>Email</th><th>Телефон</th><th>Роль</th><th>Статус</th><th>Реєстрація</th><th></th></tr></thead>
+    <tbody>@foreach (var u in Model.Users) {
+        <tr><td>@u.UserId</td><td><a class="link" asp-action="UserDetails" asp-route-id="@u.UserId">@u.FullName</a></td><td class="small">@u.Email</td><td class="small">@u.Phone</td>
+        <td>@Ui.Badge("role", u.Role.RoleName)</td><td>@Ui.Badge("acct", u.AccountStatus)</td><td class="small">@Ui.Dt(u.RegistrationDate)</td>
+        <td class="num">@if (u.UserId == meId) {<span class="tiny muted">це ви</span>} else {<form asp-action="UserStatus" method="post" style="display:inline"><input type="hidden" name="id" value="@u.UserId" />
+            @if (u.AccountStatus == "active") {<input type="hidden" name="status" value="blocked" /><button class="btn btn-danger btn-sm" type="submit" data-confirm="Заблокувати користувача @u.Email?">Заблокувати</button>}
+            else {<input type="hidden" name="status" value="active" /><button class="btn btn-outline btn-sm" type="submit">Розблокувати</button>}</form>}</td></tr>
+    }</tbody></table></div>
+}

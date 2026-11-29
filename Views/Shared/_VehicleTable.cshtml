@@ -1,0 +1,30 @@
+@model IEnumerable<VehicleRow>
+@if (!Model.Any())
+{
+    <div class="table-wrap"><div class="empty"><b>Нічого не знайдено</b>Змініть параметри пошуку або фільтри.</div></div>
+}
+else
+{
+<div class="table-wrap">
+<table class="table">
+    <thead><tr><th>Номер</th><th>Тип</th><th>Статус</th><th>Заряд</th><th>Тех. стан</th><th>Координати</th><th>Оновлено</th>@if (Model.Any(r => r.DistanceKm != null)) {<th class="num">Відстань</th>}<th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        var v = r.Vehicle;
+        <tr>
+            <td><a class="link" asp-controller="Vehicle" asp-action="Details" asp-route-id="@v.VehicleId">@v.RegistrationNumber</a></td>
+            <td>@v.VehicleType.TypeName</td>
+            <td>@Ui.Badge("vehicle", v.Status)</td>
+            <td>@Ui.Battery(v.BatteryLevel)</td>
+            <td>@Ui.Badge("cond", v.TechnicalCondition)</td>
+            <td class="small muted">@Ui.Coord(v.Latitude), @Ui.Coord(v.Longitude)</td>
+            <td class="small muted">@Ui.Dt(v.LocationUpdatedAt)</td>
+            @if (Model.Any(x => x.DistanceKm != null)) {<td class="num">@(r.DistanceKm == null ? "—" : r.DistanceKm.Value.ToString("0.00") + " км")</td>}
+            <td class="num">@if (User.IsInRole(RoleNames.Administrator)) {<a class="btn btn-outline btn-sm" asp-controller="Admin" asp-action="VehicleEdit" asp-route-id="@v.VehicleId">Редагувати</a>}</td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+}

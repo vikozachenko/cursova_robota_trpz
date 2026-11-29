@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <title>@(ViewData["Title"] ?? "MOBI") · MOBI</title>
+    <partial name="_Head" />
+</head>
+<body>
+<header class="site-header">
+    <div class="container">
+        <a class="logo" asp-controller="Home" asp-action="Index"><i></i>MOBI</a>
+        <nav class="site-nav" aria-label="Основна навігація">
+            <a href="/#map">Карта</a>
+            <a asp-controller="Vehicle" asp-action="Index">Транспорт</a>
+            <a href="/#how">Як це працює</a>
+            <a href="/#tariffs">Тарифи</a>
+        </nav>
+        <div class="row">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="btn btn-outline btn-sm" href="@AuthService.HomeFor(User.RoleName())">Кабінет</a>
+                <form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-dark btn-sm" type="submit">Вийти</button></form>
+            }
+            else
+            {
+                <a class="btn btn-ghost btn-sm" asp-controller="Account" asp-action="Login">Увійти</a>
+                <a class="btn btn-dark btn-sm" asp-controller="Account" asp-action="Register">Реєстрація</a>
+            }
+        </div>
+    </div>
+</header>
+<main>
+    @if (TempData["ok"] != null || TempData["err"] != null)
+    {
+        <div class="container" style="padding-top:20px"><partial name="_Flash" /></div>
+    }
+    @RenderBody()
+</main>
+<footer class="site-footer">
+    <div class="container">
+        <span>MOBI · навчальний прототип · НТУУ «КПІ ім. Ігоря Сікорського», ІК-42</span>
+        <span>Дані й координати демонстраційні. Платежі не реальні.</span>
+    </div>
+</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="~/js/map.js" asp-append-version="true"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

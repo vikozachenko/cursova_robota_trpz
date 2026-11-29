@@ -1,0 +1,7 @@
+@model List<(Role Role, int Count)>
+@{ ViewData["Title"] = "Ролі"; }
+<div class="page-head"><div><p class="eyebrow">Довідник ROLE</p><h1>Ролі</h1></div></div>
+<div class="table-wrap"><table class="table">
+    <thead><tr><th>ID</th><th>Роль</th><th>Код</th><th>Опис</th><th class="num">Користувачів</th></tr></thead>
+    <tbody>@foreach (var r in Model) {<tr><td>@r.Role.RoleId</td><td>@Ui.Badge("role", r.Role.RoleName)</td><td><code>@r.Role.RoleName</code></td><td>@r.Role.Description</td><td class="num">@r.Count</td></tr>}</tbody></table></div>
+<p class="small muted" style="margin-top:14px">Ролі — довідник; призначення ролей виконується на сторінці користувача.</p>

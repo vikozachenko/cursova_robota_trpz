@@ -1,0 +1,50 @@
+@model StatsResult
+@{
+    ViewData["Title"] = "Статистика та звіти";
+    string period = ViewBag.Period ?? "30";
+    DateTime? f = ViewBag.From as DateTime?; DateTime? t = ViewBag.To as DateTime?;
+}
+<div class="page-head">
+    <div><p class="eyebrow">Звіти</p><h1>Статистика</h1>
+        <p class="muted small" style="margin-top:6px">@(Model.AllTime ? "За весь час" : "Період: " + f?.ToString("dd.MM.yyyy") + " — " + t?.ToString("dd.MM.yyyy"))</p></div>
+    <div class="tabs">
+        <a class="@(period == "7" ? "on" : "")" asp-action="Index" asp-route-period="7">7 днів</a>
+        <a class="@(period == "30" ? "on" : "")" asp-action="Index" asp-route-period="30">30 днів</a>
+        <a class="@(period == "all" ? "on" : "")" asp-action="Index" asp-route-period="all">Весь час</a>
+    </div>
+</div>
+@if (ViewBag.Notice is string notice) {<div class="flash flash-err" role="alert" style="margin-bottom:12px">@notice</div>}
+<form method="get" class="filters">
+    <input type="hidden" name="period" value="custom" />
+    <div class="field"><label for="from">Від</label><input id="from" type="date" name="from" value="@f?.ToString("yyyy-MM-dd")" /></div>
+    <div class="field"><label for="to">До</label><input id="to" type="date" name="to" value="@t?.ToString("yyyy-MM-dd")" /></div>
+    <button class="btn btn-dark" type="submit">Застосувати</button>
+</form>
+
+<partial name="_StatKpis" model="Model" />
+<p class="tiny muted" style="margin:10px 0 24px">Доходи враховують лише платежі зі статусом «успішно»; невдалі спроби до доходу не входять. Показники користувачів і транспорту — поточні, решта — за обраний період.</p>
+
+<div class="grid-2" style="margin-bottom:16px">
+    <section class="card"><h3>Поїздки за днями</h3><partial name="_Cols" model="Model.TripsPerDay" /></section>
+    <section class="card"><h3>Доходи за днями, ₴</h3><partial name="_ColsAmount" model="Model.RevenuePerDay" /></section>
+</div>
+<div class="grid-2" style="margin-bottom:16px">
+    <section class="card"><h3>Популярність зон (початок поїздки)</h3><partial name="_HBars" model="Model.PopularStartZones" /></section>
+    <section class="card"><h3>Популярність зон (завершення)</h3><partial name="_HBars" model="Model.PopularEndZones" /></section>
+</div>
+<div class="grid-2" style="margin-bottom:16px">
+    <section class="card"><h3>Структура парку за типами</h3><partial name="_HBars" model="Model.VehiclesByType" /></section>
+    <section class="card"><h3>Парк за статусами</h3><partial name="_HBars" model="Model.VehiclesByStatus" /></section>
+</div>
+<div class="grid-2">
+    <section class="card"><h3>Технічний стан парку</h3><partial name="_HBars" model="Model.VehiclesByCondition" /></section>
+    <section class="card"><h3>Обслуговування за типом робіт</h3><partial name="_HBars" model="Model.MaintenanceByType" /></section>
+</div>
+<section class="card" style="margin-top:16px"><h3>Рівень заряду електротранспорту</h3><partial name="_HBars" model="Model.BatteryLevels" /></section>
+<section class="card" style="margin-top:16px"><h3>Використання транспорту (топ за кількістю поїздок)</h3>
+    @if (!Model.TopVehicles.Any()) { <p class="muted small">Немає даних за обраний період.</p> }
+    else {
+        <div class="table-wrap" style="border:0"><table class="table"><thead><tr><th>Транспорт</th><th class="num">Поїздок</th><th class="num">Хвилин у користуванні</th></tr></thead>
+        <tbody>@foreach (var x in Model.TopVehicles) { <tr><td><b>@x.Label</b></td><td class="num">@x.Count</td><td class="num">@((int)x.Amount)</td></tr> }</tbody></table></div>
+    }
+</section>

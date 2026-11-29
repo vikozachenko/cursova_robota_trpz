@@ -1,0 +1,13 @@
+@model ListViewModel<Maintenance>
+@{ ViewData["Title"] = "Журнал обслуговування"; var isTech = User.IsInRole(RoleNames.Technician); }
+<div class="page-head"><div><p class="eyebrow">UC-19</p><h1>Журнал обслуговування</h1></div>@if (isTech) {<a class="btn btn-dark" asp-action="Create">Новий запис</a>}</div>
+<form method="get" asp-action="Maintenance" class="filters">
+    <div class="field"><label for="status">Статус</label><select id="status" name="status"><option value="">Усі</option>@foreach (var s in St.Maint) {<option value="@s" selected="@(Model.Status == s)">@Ui.Label("maint", s)</option>}</select></div>
+    <button class="btn btn-dark" type="submit">Знайти</button><a class="btn btn-ghost" asp-action="Maintenance">Скинути</a>
+</form>
+@if (!Model.Items.Any()) {<div class="table-wrap"><div class="empty"><b>Записів немає</b>Змініть фільтр.</div></div>} else {
+<div class="table-wrap"><table class="table"><thead><tr><th>№</th><th>Дата</th><th>Транспорт</th><th>Роботи</th><th>Виконавець</th><th>Статус</th><th>Результат</th><th></th></tr></thead><tbody>
+@foreach (var m in Model.Items) {
+<tr><td>#@m.MaintenanceId</td><td class="small">@Ui.Dt(m.MaintenanceDate)</td><td><b>@m.Vehicle.RegistrationNumber</b></td><td class="small">@Ui.Label("work", m.WorkType)</td><td class="small">@m.User.FullName</td><td>@Ui.Badge("maint", m.Status)</td><td class="small">@(m.Result ?? "—")</td>
+<td class="num"><a class="btn btn-outline btn-sm" asp-action="Edit" asp-route-id="@m.MaintenanceId">@(isTech ? "Відкрити" : "Переглянути")</a></td></tr>}
+</tbody></table></div>}

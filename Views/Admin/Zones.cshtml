@@ -1,0 +1,13 @@
+@model ZonesPage
+@{ ViewData["Title"] = "Зони"; }
+<div class="page-head"><div><p class="eyebrow">UC-13</p><h1>Географічні зони</h1></div><a class="btn btn-dark" asp-action="ZoneCreate">Нова зона</a></div>
+<div class="map-box short" style="margin-bottom:18px"><div id="map" style="height:100%"></div></div>
+<div class="table-wrap"><table class="table">
+    <thead><tr><th>ID</th><th>Назва</th><th>Тип</th><th>Статус</th><th>Опис</th><th>Вершин</th><th></th></tr></thead>
+    <tbody>@foreach (var z in Model.Zones) {
+        var g = Model.Geo.FirstOrDefault(x => x.ZoneId == z.ZoneId);
+        <tr><td>@z.ZoneId</td><td><b>@z.ZoneName</b></td><td>@Ui.Badge("zone", z.ZoneType)</td><td>@Ui.Badge("zstatus", z.Status)</td><td class="small">@z.Description</td><td>@(g == null ? 0 : Math.Max(0, g.Ring.Count - 1))</td>
+        <td class="num"><a class="btn btn-outline btn-sm" asp-action="ZoneEdit" asp-route-id="@z.ZoneId">Редагувати</a></td></tr>
+    }</tbody></table></div>
+<p class="small muted" style="margin-top:14px">Межі зони — це полігон: його можна намалювати на карті (мінімум 3 точки) або задати прямокутником за координатами.</p>
+@section Scripts { <script>Mobi.zonesMap({ el: 'map' });</script> }

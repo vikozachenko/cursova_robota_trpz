@@ -1,0 +1,9 @@
+@model ListViewModel<Payment>
+@{ ViewData["Title"] = "Платежі"; }
+<div class="page-head"><div><p class="eyebrow">UC-16</p><h1>Платежі</h1></div><span class="muted small">Показано: @Model.Items.Count</span></div>
+<partial name="_ListFilter" model='("Payments", Model.Status, Model.Q, St.Payment, "pay")' />
+@if (!Model.Items.Any()) {<div class="table-wrap"><div class="empty"><b>Нічого не знайдено</b>Змініть фільтри.</div></div>} else {
+<div class="table-wrap"><table class="table"><thead><tr><th>№</th><th>Дата</th><th>Клієнт</th><th>Поїздка</th><th>Метод</th><th class="num">Сума</th><th>Статус</th><th>Транзакція</th></tr></thead><tbody>
+@foreach (var p in Model.Items) {
+<tr><td>#@p.PaymentId</td><td class="small">@Ui.Dt(p.PaymentDate)</td><td class="small">@p.Trip.Booking.User.FullName</td><td>#@p.TripId</td><td class="small">@Ui.Label("method", p.PaymentMethod)</td><td class="num">@Ui.Money(p.Amount)</td><td>@Ui.Badge("pay", p.PaymentStatus)</td><td class="tiny muted">@(p.ExternalTransactionId ?? "—")</td></tr>}
+</tbody></table></div>}
