@@ -39,6 +39,27 @@ public class UserService
 
     public Task<User?> GetAsync(long id) => _db.Users.AsNoTracking().Include(u => u.Role).FirstOrDefaultAsync(u => u.UserId == id);
 
+    public async Task<UserDetailsViewModel?> GetDetailsAsync(long id)
+    {
+        var user = await GetAsync(id);
+        if (user == null) return null;
+        return new UserDetailsViewModel
+        {
+            User = user,
+            Roles = await RolesAsync(),
+            Bookings = await _db.Bookings.CountAsync(b => b.UserId == id),
+            Trips = await _db.Trips.CountAsync(t => t.Booking.UserId == id),
+            Maintenances = await _db.Maintenances.CountAsync(m => m.UserId == id),
+            Recent = await _audit.RecentAsync(10, id)
+        };
+    }
+
+    public async Task<ProfileViewModel> GetProfileAsync(long id)
+    {
+        var u = await _db.Users.AsNoTracking().Include(x => x.Role).FirstAsync(x => x.UserId == id);
+        return new ProfileViewModel { FirstName = u.FirstName, LastName = u.LastName, Phone = u.Phone, Email = u.Email, RoleName = u.Role.RoleName, RegistrationDate = u.RegistrationDate };
+    }
+
     public async Task<Result> UpdateProfileAsync(long userId, ProfileViewModel m)
     {
         var u = await _db.Users.FirstOrDefaultAsync(x => x.UserId == userId);

@@ -58,6 +58,10 @@ public class PaymentService
             .Where(p => p.Trip.Booking.UserId == userId).OrderByDescending(p => p.PaymentDate).ToListAsync();
 
     /// <summary>Завершені поїздки користувача без успішної оплати.</summary>
+    public async Task<decimal> SpentByUserAsync(long userId) =>
+        (await _db.Payments.AsNoTracking().Where(p => p.Trip.Booking.UserId == userId && p.PaymentStatus == "successful")
+            .Select(p => p.Amount).ToListAsync()).Sum();
+
     public Task<List<Trip>> UnpaidTripsAsync(long userId) =>
         _db.Trips.AsNoTracking().Include(t => t.Booking).ThenInclude(b => b.Vehicle).Include(t => t.Payments)
             .Where(t => t.Booking.UserId == userId && t.Status == "completed" && !t.Payments.Any(p => p.PaymentStatus == "successful"))
