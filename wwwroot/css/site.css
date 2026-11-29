@@ -204,3 +204,7 @@ section[id]{scroll-margin-top:72px}
 /* M02: у таблицях слова не рвуться посеред; широка таблиця прокручується всередині .table-wrap */
 .table td{overflow-wrap:break-word}
 .table td:first-child, .table td.muted, .table .btn, .table .badge{white-space:nowrap}
+/* M03: довге ім'я в боковій панелі та довгий номер у картці не розтягують сторінку на вузькому екрані */
+.shell > *{min-width:0}
+.sidebar .me, .vcard .reg{overflow-wrap:anywhere}
+.vcard{min-width:0}
