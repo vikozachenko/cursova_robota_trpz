@@ -18,7 +18,7 @@ public class ApiController : ControllerBase
     [HttpGet("vehicles")]
     public async Task<IActionResult> Vehicles([FromQuery] VehicleFilter f, string? scope = null)
     {
-        bool staff = User.IsInRole(RoleNames.Administrator) || User.IsInRole(RoleNames.Operator) || User.IsInRole(RoleNames.Technician);
+        bool staff = User.IsStaff();
         if (!(scope == "all" && staff))
             f.Status = string.IsNullOrWhiteSpace(f.Status) || f.Status != "available" ? "available" : f.Status;
         var rows = await _vehicles.SearchAsync(f, 500);
@@ -51,7 +51,7 @@ public class ApiController : ControllerBase
     [HttpGet("zones")]
     public async Task<IActionResult> Zones()
     {
-        bool staff = User.IsInRole(RoleNames.Administrator) || User.IsInRole(RoleNames.Operator) || User.IsInRole(RoleNames.Technician);
+        bool staff = User.IsStaff();
         var set = await _zones.LoadAsync();
         var data = set.Zones.Where(z => staff || z.Status == "active").Select(z => new
         {

@@ -64,6 +64,16 @@ public class ZoneService
         return cmd;
     }
 
+    /// <summary>Відкриває з'єднання EF (якщо закрите), виконує роботу й закриває його знову.</summary>
+    private async Task<T> WithConnectionAsync<T>(Func<DbConnection, Task<T>> work)
+    {
+        var conn = _db.Database.GetDbConnection();
+        bool wasClosed = conn.State != ConnectionState.Open;
+        if (wasClosed) await conn.OpenAsync();
+        try { return await work(conn); }
+        finally { if (wasClosed) await conn.CloseAsync(); }
+    }
+
     private static void Param(DbCommand cmd, string name, object? value)
     {
         var p = cmd.CreateParameter();
@@ -72,42 +82,35 @@ public class ZoneService
         cmd.Parameters.Add(p);
     }
 
-    private async Task<ZoneSet> ReadAsync()
+    private Task<ZoneSet> ReadAsync() => WithConnectionAsync(async conn =>
     {
-        var set = new ZoneSet();
-        var conn = _db.Database.GetDbConnection();
-        bool wasClosed = conn.State != ConnectionState.Open;
-        if (wasClosed) await conn.OpenAsync();
-        try
+        using var cmd = NewCommand(conn, "SELECT zone_id, zone_name, zone_type, status, description, ST_AsGeoJSON(geographic_boundaries) FROM ZONE ORDER BY zone_id");
+        using var r = await cmd.ExecuteReaderAsync();
+        var raw = new List<(ZoneGeo z, List<double[]> xy)>();
+        while (await r.ReadAsync())
         {
-            using var cmd = NewCommand(conn, "SELECT zone_id, zone_name, zone_type, status, description, ST_AsGeoJSON(geographic_boundaries) FROM ZONE ORDER BY zone_id");
-            using var r = await cmd.ExecuteReaderAsync();
-            var raw = new List<(ZoneGeo z, List<double[]> xy)>();
-            while (await r.ReadAsync())
+            var z = new ZoneGeo
             {
-                var z = new ZoneGeo
-                {
-                    ZoneId = Convert.ToInt64(r.GetValue(0)),
-                    Name = Convert.ToString(r.GetValue(1)) ?? "",
-                    Type = Convert.ToString(r.GetValue(2)) ?? "",
-                    Status = Convert.ToString(r.GetValue(3)) ?? "",
-                    Description = r.IsDBNull(4) ? null : Convert.ToString(r.GetValue(4))
-                };
-                var json = r.IsDBNull(5) ? null : Convert.ToString(r.GetValue(5));
-                raw.Add((z, ParseRing(json)));
-            }
-            // Визначаємо порядок осей за першою точкою (для Києва широта ≈ 50 > довгота ≈ 30).
-            var first = raw.Select(x => x.xy).FirstOrDefault(x => x.Count > 0);
-            set.LatFirst = first != null && first[0][0] > first[0][1];
-            foreach (var (z, xy) in raw)
-            {
-                z.Ring = xy.Select(p => set.LatFirst ? new[] { p[0], p[1] } : new[] { p[1], p[0] }).ToList();
-                set.Zones.Add(z);
-            }
+                ZoneId = Convert.ToInt64(r.GetValue(0)),
+                Name = Convert.ToString(r.GetValue(1)) ?? "",
+                Type = Convert.ToString(r.GetValue(2)) ?? "",
+                Status = Convert.ToString(r.GetValue(3)) ?? "",
+                Description = r.IsDBNull(4) ? null : Convert.ToString(r.GetValue(4))
+            };
+            var json = r.IsDBNull(5) ? null : Convert.ToString(r.GetValue(5));
+            raw.Add((z, ParseRing(json)));
         }
-        finally { if (wasClosed) await conn.CloseAsync(); }
+        // Порядок осей визначаємо за першою точкою (для Києва широта ≈ 50 > довгота ≈ 30).
+        var set = new ZoneSet();
+        var first = raw.Select(x => x.xy).FirstOrDefault(x => x.Count > 0);
+        set.LatFirst = first != null && first[0][0] > first[0][1];
+        foreach (var (z, xy) in raw)
+        {
+            z.Ring = xy.Select(p => set.LatFirst ? new[] { p[0], p[1] } : new[] { p[1], p[0] }).ToList();
+            set.Zones.Add(z);
+        }
         return set;
-    }
+    });
 
     private static List<double[]> ParseRing(string? geoJson)
     {
@@ -211,22 +214,17 @@ public class ZoneService
         var zoneName = m.ZoneName.Trim();
         if (await _db.Zones.AnyAsync(z => z.ZoneName == zoneName)) return Result<long>.Fail("Зона з такою назвою вже існує.");
         var set = await LoadAsync();
-        var conn = _db.Database.GetDbConnection();
-        bool wasClosed = conn.State != ConnectionState.Open;
-        if (wasClosed) await conn.OpenAsync();
-        long id;
-        try
+        var id = await WithConnectionAsync(async conn =>
         {
             using (var cmd = NewCommand(conn, "INSERT INTO ZONE (zone_name, zone_type, geographic_boundaries, description, status) VALUES (@n, @t, ST_GeomFromText(@w), @d, @s)"))
             {
-                Param(cmd, "@n", m.ZoneName.Trim()); Param(cmd, "@t", m.ZoneType); Param(cmd, "@w", Wkt(m, set.LatFirst, poly));
+                Param(cmd, "@n", zoneName); Param(cmd, "@t", m.ZoneType); Param(cmd, "@w", Wkt(m, set.LatFirst, poly));
                 Param(cmd, "@d", string.IsNullOrWhiteSpace(m.Description) ? null : m.Description.Trim()); Param(cmd, "@s", m.Status);
                 await cmd.ExecuteNonQueryAsync();
             }
             using var idCmd = NewCommand(conn, "SELECT LAST_INSERT_ID()");
-            id = Convert.ToInt64(await idCmd.ExecuteScalarAsync());
-        }
-        finally { if (wasClosed) await conn.CloseAsync(); }
+            return Convert.ToInt64(await idCmd.ExecuteScalarAsync());
+        });
         Invalidate();
         await _audit.LogAsync(adminId, "zone.created", "ZONE", id, $"Створено зону «{m.ZoneName}» ({m.ZoneType}).");
         return Result<long>.Success(id);
@@ -252,16 +250,12 @@ public class ZoneService
         if (m.UpdateBounds)
         {
             var set = await LoadAsync();
-            var conn = _db.Database.GetDbConnection();
-            bool wasClosed = conn.State != ConnectionState.Open;
-            if (wasClosed) await conn.OpenAsync();
-            try
+            await WithConnectionAsync(async conn =>
             {
                 using var cmd = NewCommand(conn, "UPDATE ZONE SET geographic_boundaries = ST_GeomFromText(@w) WHERE zone_id = @id");
                 Param(cmd, "@w", Wkt(m, set.LatFirst, poly)); Param(cmd, "@id", zone.ZoneId);
-                await cmd.ExecuteNonQueryAsync();
-            }
-            finally { if (wasClosed) await conn.CloseAsync(); }
+                return await cmd.ExecuteNonQueryAsync();
+            });
         }
         Invalidate();
         await _audit.LogAsync(adminId, "zone.updated", "ZONE", zone.ZoneId, $"Оновлено зону «{zone.ZoneName}»{(m.UpdateBounds ? " (змінено межі)" : "")}.");

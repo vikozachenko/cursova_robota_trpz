@@ -72,11 +72,7 @@ public class OperatorService
         var r = new SearchResults { Query = q?.Trim() ?? "" };
         if (r.Query.Length < 2) return r;
         var s = r.Query;
-        var users = _db.Users.AsNoTracking().Include(u => u.Role);
-        r.Users = SearchText.IsIdQuery(s, out var userId)
-            ? await users.Where(u => u.UserId == userId).ToListAsync()
-            : await users.Where(u => u.Email.Contains(s) || u.FirstName.Contains(s) || u.LastName.Contains(s) || u.Phone.Contains(s)
-                || (u.FirstName + " " + u.LastName).Contains(s) || (u.LastName + " " + u.FirstName).Contains(s)).Take(20).ToListAsync();
+        r.Users = await _db.Users.AsNoTracking().Include(u => u.Role).SearchUsers(s).Take(20).ToListAsync();
         r.Vehicles = await _db.Vehicles.AsNoTracking().Include(v => v.VehicleType).Where(v => v.RegistrationNumber.Contains(s)).Take(20).ToListAsync();
         r.Bookings = await BookingsAsync(null, s);
         r.Bookings = r.Bookings.Take(20).ToList();

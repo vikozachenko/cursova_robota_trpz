@@ -1,11 +1,10 @@
 @{
     var ctl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-    var staffRole = User.IsInRole(RoleNames.Administrator) || User.IsInRole(RoleNames.Operator) || User.IsInRole(RoleNames.Technician);
     Layout = ctl switch
     {
         "Cabinet" or "Booking" or "Trip" or "Payment" => "_AppLayout",
         "Admin" or "Operator" or "Technician" or "Statistics" => "_StaffLayout",
-        "Profile" => staffRole ? "_StaffLayout" : "_AppLayout",
+        "Profile" => User.IsStaff() ? "_StaffLayout" : "_AppLayout",
         _ => "_Layout"
     };
 }

@@ -38,7 +38,7 @@ public class VehicleController : AppController
                 if (!start.Ok) vm.BlockReason = start.Error;
             }
         }
-        if (User.IsInRole(RoleNames.Technician) || User.IsInRole(RoleNames.Administrator) || User.IsInRole(RoleNames.Operator))
+        if (User.IsStaff())
             vm.History = await _maintenance.ListAsync(null, id);
         return View(vm);
     }
