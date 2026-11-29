@@ -144,8 +144,8 @@ public class MaintenanceService
                 var target = m.NewVehicleStatus;
                 if (string.IsNullOrEmpty(target) || target == "maintenance") target = _vehicles.IdleStatus(v);
                 if (target is "in_use" or "reserved") return Result.Fail("Недопустимий статус транспорту після робіт.");
-                if (target == "available" && _vehicles.IdleStatus(v) != "available")
-                    return Result.Fail("Статус «Доступний» неможливий: транспорт несправний або має критично низький заряд. Оновіть стан/заряд або оберіть «Недоступний».");
+                if (target == "available" && _vehicles.StartBlockReason(v) is { } why)
+                    return Result.Fail("Статус «Доступний» неможливий: " + VehicleService.LowerFirst(why) + " Усуньте причину або оберіть «Недоступний».");
                 if (!St.Vehicle.Contains(target)) return Result.Fail("Недопустимий статус транспорту.");
                 v.Status = target;
             }

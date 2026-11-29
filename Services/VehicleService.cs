@@ -96,6 +96,9 @@ public class VehicleService
     /// <summary>Чи придатний транспорт для старту поїздки: стан, заряд, координати (статус не перевіряється — він «reserved» за бронюванням).</summary>
     public string? StartBlockReason(Vehicle v) => VehiclePolicies.For(v).BlockReason(v, _cfg.LowBatteryThreshold);
 
+    /// <summary>Щоб причину можна було вставити посеред речення: «Транспорт несправний.» → «транспорт несправний.»</summary>
+    public static string LowerFirst(string text) => text.Length == 0 ? text : char.ToLower(text[0]) + text[1..];
+
     /// <summary>UC-14: оператор виводить вільний транспорт з обігу або повертає його. Транспорт у поїздці, броні чи на ТО не чіпаємо.</summary>
     public async Task<Result> SetStatusByStaffAsync(long staffId, long vehicleId, string target, string? reason)
     {
@@ -120,8 +123,8 @@ public class VehicleService
             return Result.Fail("Транспорт у поїздці або заброньований: спершу завершіть поїздку чи скасуйте бронювання.");
         if (v.Status == "maintenance") return Result.Fail("Транспорт на обслуговуванні — його статус змінює технік.");
         if (v.Status == target) return Result.Fail("Транспорт уже має цей статус.");
-        if (target == "available" && IdleStatus(v) != "available")
-            return Result.Fail("Повернути в обіг неможливо: транспорт несправний або має критично низький заряд.");
+        if (target == "available" && StartBlockReason(v) is { } why)
+            return Result.Fail("Повернути в обіг неможливо: " + LowerFirst(why));
 
         var old = v.Status;
         v.Status = target;
