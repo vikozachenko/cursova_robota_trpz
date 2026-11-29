@@ -43,8 +43,9 @@
                         <dt>Технічний стан</dt><dd id="pCond"></dd>
                         <dt>Оновлено</dt><dd id="pUpd"></dd>
                     </dl>
+                    <p id="pNote" class="small hide" role="note"></p>
                     <a id="pLink" class="btn btn-dark btn-block" href="#">Переглянути та забронювати</a>
-                    <p class="tiny muted">Для бронювання потрібно увійти. Координати демонстраційні, не GPS-дані.</p>
+                    <p class="tiny muted">@if (User.Identity?.IsAuthenticated != true) {<text>Для бронювання потрібно увійти. </text>}Координати демонстраційні, не GPS-дані.</p>
                 </div>
             </aside>
         </div>
@@ -72,9 +73,12 @@
             <div class="grid-auto" id="cards">
                 @foreach (var v in Model.Vehicles)
                 {
+                    var note = Model.Notes.GetValueOrDefault(v.VehicleId);
                     <article class="vcard" data-type="@v.TypeId" data-id="@v.VehicleId">
-                        <div class="row between"><span class="small muted">@v.VehicleType.TypeName</span>@Ui.Badge("vehicle", v.Status)</div>
+                        <div class="row between"><span class="small muted">@v.VehicleType.TypeName</span>
+                            @if (note == null) { @Ui.Badge("vehicle", v.Status) } else { <span class="badge badge-warn">Недоступний для старту</span> }</div>
                         <div class="reg">@v.RegistrationNumber</div>
+                        @if (note != null) { <p class="small muted" style="margin:0">@note</p> }
                         <div>
                             <div class="row between small muted" style="margin-bottom:6px"><span>Заряд</span><b style="color:var(--ink)">@(v.BatteryLevel == null ? "немає" : v.BatteryLevel + "%")</b></div>
                             @if (v.BatteryLevel != null) { <div class="bar"><span style="width:@(v.BatteryLevel)%"></span></div> }
@@ -131,7 +135,13 @@
     panel.empty.classList.add('hide'); panel.body.classList.remove('hide');
     document.getElementById('pReg').textContent = v.reg;
     document.getElementById('pType').textContent = v.type;
-    var s = document.getElementById('pStatus'); s.textContent = v.statusLabel;
+    var blocked = v.bookable === false && v.status === 'available';
+    var s = document.getElementById('pStatus');
+    s.textContent = blocked ? 'Недоступний для старту' : v.statusLabel;
+    s.className = 'badge ' + (blocked ? 'badge-warn' : v.status === 'available' ? 'badge-ok' : 'badge-muted');
+    var note = document.getElementById('pNote');
+    note.textContent = v.note || ''; note.classList.toggle('hide', !v.note);
+    document.getElementById('pLink').textContent = v.bookable ? 'Переглянути та забронювати' : 'Детальніше';
     document.getElementById('pBatt').textContent = v.battery == null ? 'немає' : v.battery + '%';
     var bar = document.getElementById('pBar'); bar.style.width = (v.battery == null ? 0 : v.battery) + '%';
     document.getElementById('pCond').textContent = v.conditionLabel;

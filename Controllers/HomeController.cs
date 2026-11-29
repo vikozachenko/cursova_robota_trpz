@@ -10,18 +10,27 @@ public class HomeController : AppController
 {
     private readonly MicroMobilityContext _db;
     private readonly TariffService _tariffs;
-    public HomeController(MicroMobilityContext db, TariffService tariffs) { _db = db; _tariffs = tariffs; }
+    private readonly VehicleService _vehicles;
+    public HomeController(MicroMobilityContext db, TariffService tariffs, VehicleService vehicles)
+    { _db = db; _tariffs = tariffs; _vehicles = vehicles; }
 
     public async Task<IActionResult> Index()
     {
+        var available = await _db.Vehicles.AsNoTracking().Include(v => v.VehicleType)
+            .Where(v => v.Status == "available").OrderBy(v => v.RegistrationNumber).ToListAsync();
+        // «Доступний» у базі ще не означає, що можна почати поїздку: зона теж має значення (M01).
+        var notes = new Dictionary<long, string?>();
+        foreach (var v in available)
+            notes[v.VehicleId] = await _vehicles.BookingNoteAsync(v);
+
         var vm = new HomeViewModel
         {
             Total = await _db.Vehicles.CountAsync(),
-            Available = await _db.Vehicles.CountAsync(v => v.Status == "available"),
+            Available = notes.Count(n => n.Value == null),
             Types = await _db.VehicleTypes.CountAsync(),
             Zones = await _db.Zones.CountAsync(z => z.Status == "active"),
-            Vehicles = await _db.Vehicles.AsNoTracking().Include(v => v.VehicleType)
-                .Where(v => v.Status == "available").OrderBy(v => v.RegistrationNumber).Take(24).ToListAsync(),
+            Vehicles = available.Take(24).ToList(),
+            Notes = notes,
             Tariffs = await _tariffs.ActiveNowAsync()
         };
         return View(vm);

@@ -10,6 +10,8 @@ public class HomeViewModel
     public int Types { get; set; }
     public int Zones { get; set; }
     public List<Vehicle> Vehicles { get; set; } = new();
+    /// <summary>Причина, чому транспорт не можна забронювати (null — можна).</summary>
+    public Dictionary<long, string?> Notes { get; set; } = new();
     public List<Tariff> Tariffs { get; set; } = new();
 }
 

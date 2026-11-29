@@ -24,15 +24,7 @@ public class ApiController : ControllerBase
         // Доступність для бронювання враховує й зону (поза зонами / в обмеженій зоні розпочати поїздку не можна).
         var notes = new Dictionary<long, string?>();
         foreach (var r in rows.Where(r => r.Vehicle.Latitude != null && r.Vehicle.Longitude != null))
-        {
-            var why = _vehicles.BookingBlockReason(r.Vehicle);
-            if (why == null)
-            {
-                var start = await _zones.ResolveStartAsync((double)r.Vehicle.Latitude!.Value, (double)r.Vehicle.Longitude!.Value);
-                if (!start.Ok) why = start.Error;
-            }
-            notes[r.Vehicle.VehicleId] = why;
-        }
+            notes[r.Vehicle.VehicleId] = await _vehicles.BookingNoteAsync(r.Vehicle);
         var data = rows.Where(r => r.Vehicle.Latitude != null && r.Vehicle.Longitude != null).Select(r => new
         {
             id = r.Vehicle.VehicleId,
