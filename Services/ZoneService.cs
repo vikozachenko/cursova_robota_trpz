@@ -280,6 +280,11 @@ public class ZoneService
         {
             vm.South = geo.Ring.Min(p => p[0]); vm.North = geo.Ring.Max(p => p[0]);
             vm.West = geo.Ring.Min(p => p[1]); vm.East = geo.Ring.Max(p => p[1]);
+            // M07: вершини потрапляють у редактор у форматі «lat,lon;lat,lon;…», остання точка (повтор першої) не потрібна.
+            var pts = geo.Ring.ToList();
+            if (pts.Count > 1 && pts[0][0] == pts[^1][0] && pts[0][1] == pts[^1][1]) pts.RemoveAt(pts.Count - 1);
+            vm.PolygonPoints = string.Join(";", pts.Select(p =>
+                p[0].ToString("F6", CultureInfo.InvariantCulture) + "," + p[1].ToString("F6", CultureInfo.InvariantCulture)));
         }
         return vm;
     }
