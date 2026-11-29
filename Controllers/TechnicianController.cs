@@ -27,7 +27,7 @@ public class TechnicianController : AppController
 
     [Authorize(Roles = RoleNames.Technician)]
     public async Task<IActionResult> Vehicles([FromQuery] VehicleFilter f) =>
-        View(new VehicleIndexViewModel { Filter = f, Types = await _vehicles.TypesAsync(), Rows = await _vehicles.SearchAsync(f) });
+        View(new VehicleIndexViewModel { Filter = f, Types = await _vehicles.TypesAsync(), Rows = await _vehicles.SearchAsync(CheckFilter(f)) });
 
     [Authorize(Roles = RoleNames.Staff)]
     public async Task<IActionResult> Maintenance(string? status, long? vehicleId) =>

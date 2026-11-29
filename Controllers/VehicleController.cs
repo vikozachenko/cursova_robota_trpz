@@ -17,7 +17,7 @@ public class VehicleController : AppController
     {
         // За замовчуванням показуємо лише доступний транспорт; параметр status="" (Усі) показує всі статуси.
         if (!Request.Query.ContainsKey("Status") && !all) f.Status = "available";
-        var vm = new VehicleIndexViewModel { Filter = f, Types = await _vehicles.TypesAsync(), Rows = await _vehicles.SearchAsync(f) };
+        var vm = new VehicleIndexViewModel { Filter = f, Types = await _vehicles.TypesAsync(), Rows = await _vehicles.SearchAsync(CheckFilter(f)) };
         return View(vm);
     }
 

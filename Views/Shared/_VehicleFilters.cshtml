@@ -4,6 +4,7 @@
     var ctl = (string)ViewContext.RouteData.Values["controller"]!;
     var f = Model.Filter;
 }
+<div asp-validation-summary="All" class="validation-summary-errors"></div>
 <form method="get" asp-controller="@ctl" asp-action="@action" class="filters">
     <div class="field"><label for="q">Реєстраційний номер</label><input id="q" name="Q" value="@f.Q" placeholder="KY-SCOOT-001" /></div>
     <div class="field"><label for="typeId">Тип</label>
@@ -21,7 +22,7 @@
             <option value="">Будь-який</option>
             @foreach (var s in St.Condition) { <option value="@s" selected="@(f.Condition == s)">@Ui.Label("cond", s)</option> }
         </select></div>
-    <div class="field"><label for="minb">Заряд від, %</label><input id="minb" type="number" min="0" max="100" name="MinBattery" value="@f.MinBattery" /></div>
+    <div class="field"><label for="minb">Заряд від, %</label><input id="minb" type="number" min="0" max="100" step="1" name="MinBattery" value="@f.MinBattery" /></div>
     <input type="hidden" id="lat" name="Lat" value="@f.Lat" /><input type="hidden" id="lon" name="Lon" value="@f.Lon" />
     <button class="btn btn-dark" type="submit">Знайти</button>
     <button class="btn btn-outline" type="button" id="nearMe">Поруч зі мною</button>
