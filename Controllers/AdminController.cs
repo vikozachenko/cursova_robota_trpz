@@ -1,10 +1,8 @@
-using MicroMobility.Web.Data;
 using MicroMobility.Web.Models.Entities;
 using MicroMobility.Web.ViewModels;
 using MicroMobility.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using MicroMobility.Web.Models;
 
 namespace MicroMobility.Web.Controllers;
@@ -13,15 +11,15 @@ namespace MicroMobility.Web.Controllers;
 [Authorize(Roles = RoleNames.Administrator)]
 public class AdminController : AppController
 {
-    private readonly MicroMobilityContext _db;
     private readonly UserService _users;
     private readonly VehicleService _vehicles;
     private readonly TariffService _tariffs;
     private readonly ZoneService _zones;
     private readonly StatisticsService _stats;
+    private readonly AuditService _audit;
 
-    public AdminController(MicroMobilityContext db, UserService users, VehicleService vehicles, TariffService tariffs, ZoneService zones, StatisticsService stats)
-    { _db = db; _users = users; _vehicles = vehicles; _tariffs = tariffs; _zones = zones; _stats = stats; }
+    public AdminController(UserService users, VehicleService vehicles, TariffService tariffs, ZoneService zones, StatisticsService stats, AuditService audit)
+    { _users = users; _vehicles = vehicles; _tariffs = tariffs; _zones = zones; _stats = stats; _audit = audit; }
 
     // ---------- Dashboard ----------
     public async Task<IActionResult> Index()
@@ -29,7 +27,7 @@ public class AdminController : AppController
         var vm = new AdminDashboardViewModel
         {
             Stats = await _stats.GetAsync(null, null),
-            Recent = await _db.AuditLogs.AsNoTracking().Include(a => a.User).OrderByDescending(a => a.CreatedAt).Take(8).ToListAsync()
+            Recent = await _audit.RecentAsync(8)
         };
         return View(vm);
     }
@@ -40,17 +38,8 @@ public class AdminController : AppController
 
     public async Task<IActionResult> UserDetails(long id)
     {
-        var u = await _users.GetAsync(id);
-        if (u == null) return NotFound();
-        var vm = new UserDetailsViewModel
-        {
-            User = u, Roles = await _users.RolesAsync(),
-            Bookings = await _db.Bookings.CountAsync(b => b.UserId == id),
-            Trips = await _db.Trips.CountAsync(t => t.Booking.UserId == id),
-            Maintenances = await _db.Maintenances.CountAsync(m => m.UserId == id),
-            Recent = await _db.AuditLogs.AsNoTracking().Where(a => a.UserId == id).OrderByDescending(a => a.CreatedAt).Take(10).ToListAsync()
-        };
-        return View(vm);
+        var vm = await _users.GetDetailsAsync(id);
+        return vm == null ? NotFound() : View(vm);
     }
 
     [HttpGet]
@@ -122,7 +111,7 @@ public class AdminController : AppController
 
     // ---------- Vehicle types ----------
     public async Task<IActionResult> VehicleTypes() =>
-        View(await _db.VehicleTypes.AsNoTracking().Include(t => t.Vehicles).OrderBy(t => t.TypeId).ToListAsync());
+        View(await _vehicles.TypesWithVehiclesAsync());
 
     [HttpGet]
     public IActionResult VehicleTypeCreate() => View("VehicleTypeForm", new FormPage<VehicleTypeFormViewModel> { Form = new VehicleTypeFormViewModel() });
@@ -130,9 +119,9 @@ public class AdminController : AppController
     [HttpGet]
     public async Task<IActionResult> VehicleTypeEdit(long id)
     {
-        var t = await _db.VehicleTypes.AsNoTracking().FirstOrDefaultAsync(x => x.TypeId == id);
-        if (t == null) return NotFound();
-        return View("VehicleTypeForm", new FormPage<VehicleTypeFormViewModel> { IsEdit = true, Form = new VehicleTypeFormViewModel { TypeId = t.TypeId, TypeName = t.TypeName, Description = t.Description } });
+        var form = await _vehicles.GetTypeFormAsync(id);
+        if (form == null) return NotFound();
+        return View("VehicleTypeForm", new FormPage<VehicleTypeFormViewModel> { IsEdit = true, Form = form });
     }
 
     [HttpPost]
@@ -181,7 +170,7 @@ public class AdminController : AppController
 
     // ---------- Zones (UC-13) ----------
     public async Task<IActionResult> Zones() =>
-        View(new ZonesPage { Zones = await _db.Zones.AsNoTracking().OrderBy(z => z.ZoneId).ToListAsync(), Geo = (await _zones.LoadAsync()).Zones });
+        View(await _zones.ListAsync());
 
     [HttpGet]
     public IActionResult ZoneCreate() => View("ZoneForm", new FormPage<ZoneFormViewModel> { Form = new ZoneFormViewModel { South = 50.44, North = 50.45, West = 30.52, East = 30.53 } });
@@ -206,17 +195,6 @@ public class AdminController : AppController
     }
 
     // ---------- Audit ----------
-    public async Task<IActionResult> AuditLogs(string? q, string? result, string? entityType)
-    {
-        var query = _db.AuditLogs.AsNoTracking().Include(a => a.User).AsQueryable();
-        if (!string.IsNullOrWhiteSpace(q)) { var s = q.Trim(); query = query.Where(a => a.Action.Contains(s) || (a.Description != null && a.Description.Contains(s)) || (a.User != null && a.User.Email.Contains(s))); }
-        if (!string.IsNullOrWhiteSpace(result)) query = query.Where(a => a.Result == result);
-        if (!string.IsNullOrWhiteSpace(entityType)) query = query.Where(a => a.EntityType == entityType);
-        return View(new AuditViewModel
-        {
-            Q = q, Result = result, EntityType = entityType,
-            EntityTypes = await _db.AuditLogs.AsNoTracking().Select(a => a.EntityType).Distinct().OrderBy(x => x).ToListAsync(),
-            Items = await query.OrderByDescending(a => a.CreatedAt).Take(300).ToListAsync()
-        });
-    }
+    public async Task<IActionResult> AuditLogs(string? q, string? result, string? entityType) =>
+        View(await _audit.SearchAsync(q, result, entityType));
 }

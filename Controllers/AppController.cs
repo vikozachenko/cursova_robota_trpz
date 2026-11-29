@@ -12,7 +12,7 @@ public abstract class AppController : Controller
     /// <summary>M09: фільтр з помилкою не застосовуємо, а помилку показуємо над результатами (зведення в _VehicleFilters).</summary>
     protected VehicleFilter CheckFilter(VehicleFilter f)
     {
-        bool Bad(string name) => ModelState.Any(e => e.Key.EndsWith(name) && e.Value.Errors.Count > 0);
+        bool Bad(string name) => ModelState.Any(e => e.Key.EndsWith(name) && e.Value!.Errors.Count > 0);
         if (Bad(nameof(VehicleFilter.Lat)) || Bad(nameof(VehicleFilter.Lon))) { f.Lat = null; f.Lon = null; }
         if (Bad(nameof(VehicleFilter.MinBattery))) f.MinBattery = null;
         return f;

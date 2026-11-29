@@ -75,6 +75,34 @@ public class VehicleService
 
     public Task<List<VehicleType>> TypesAsync() => _db.VehicleTypes.AsNoTracking().OrderBy(t => t.TypeId).ToListAsync();
 
+    public Task<List<VehicleType>> TypesWithVehiclesAsync() =>
+        _db.VehicleTypes.AsNoTracking().Include(t => t.Vehicles).OrderBy(t => t.TypeId).ToListAsync();
+
+    public async Task<VehicleTypeFormViewModel?> GetTypeFormAsync(long id)
+    {
+        var t = await _db.VehicleTypes.AsNoTracking().FirstOrDefaultAsync(x => x.TypeId == id);
+        return t == null ? null : new VehicleTypeFormViewModel { TypeId = t.TypeId, TypeName = t.TypeName, Description = t.Description };
+    }
+
+    /// <summary>Головна сторінка: лічильники й картки. «Доступний» у базі ще не означає, що можна почати поїздку — зона теж важлива.</summary>
+    public async Task<HomeViewModel> GetHomeAsync()
+    {
+        var available = await _db.Vehicles.AsNoTracking().Include(v => v.VehicleType)
+            .Where(v => v.Status == "available").OrderBy(v => v.RegistrationNumber).ToListAsync();
+        var notes = new Dictionary<long, string?>();
+        foreach (var v in available)
+            notes[v.VehicleId] = await BookingNoteAsync(v);
+        return new HomeViewModel
+        {
+            Total = await _db.Vehicles.CountAsync(),
+            Available = notes.Count(n => n.Value == null),
+            Types = await _db.VehicleTypes.CountAsync(),
+            Zones = await _db.Zones.CountAsync(z => z.Status == "active"),
+            Vehicles = available.Take(24).ToList(),
+            Notes = notes
+        };
+    }
+
     /// <summary>Чи можна забронювати транспорт за статусом/станом/зарядом (без перевірки конфліктів бронювань).</summary>
     public string? BookingBlockReason(Vehicle v)
     {

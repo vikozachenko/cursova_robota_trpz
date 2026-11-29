@@ -52,7 +52,7 @@ public class TripService
         var tariff = await _db.Tariffs.FirstOrDefaultAsync(t => t.TariffId == tariffId);
         if (tariff == null || !TariffService.IsValidNow(tariff, now)) return Result<Trip>.Fail("Обраний тариф недоступний.");
 
-        var zone = await _zones.ResolveStartAsync((double)v.Latitude.Value, (double)v.Longitude.Value);
+        var zone = await _zones.ResolveStartAsync((double)v.Latitude!.Value, (double)v.Longitude!.Value);
         if (!zone.Ok) return Result<Trip>.Fail(zone.Error!);
 
         var trip = new Trip

@@ -268,6 +268,12 @@ public class ZoneService
         return Result.Success();
     }
 
+    public async Task<ZonesPage> ListAsync() => new ZonesPage
+    {
+        Zones = await _db.Zones.AsNoTracking().OrderBy(z => z.ZoneId).ToListAsync(),
+        Geo = (await LoadAsync()).Zones
+    };
+
     public async Task<ZoneFormViewModel?> GetFormAsync(long id)
     {
         var zone = await _db.Zones.AsNoTracking().FirstOrDefaultAsync(z => z.ZoneId == id);

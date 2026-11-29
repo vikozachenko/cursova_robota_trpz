@@ -1,5 +1,7 @@
 using MicroMobility.Web.Data;
 using MicroMobility.Web.Models.Entities;
+using MicroMobility.Web.ViewModels;
+using Microsoft.EntityFrameworkCore;
 
 namespace MicroMobility.Web.Services;
 
@@ -36,5 +38,28 @@ public class AuditService
     {
         Add(userId, action, entityType, entityId, description, result);
         await _db.SaveChangesAsync();
+    }
+
+    public Task<List<AuditLog>> RecentAsync(int count, long? userId = null) =>
+        _db.AuditLogs.AsNoTracking().Include(a => a.User)
+            .Where(a => userId == null || a.UserId == userId)
+            .OrderByDescending(a => a.CreatedAt).Take(count).ToListAsync();
+
+    public async Task<AuditViewModel> SearchAsync(string? q, string? result, string? entityType)
+    {
+        var query = _db.AuditLogs.AsNoTracking().Include(a => a.User).AsQueryable();
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var s = q.Trim();
+            query = query.Where(a => a.Action.Contains(s) || (a.Description != null && a.Description.Contains(s)) || (a.User != null && a.User.Email.Contains(s)));
+        }
+        if (!string.IsNullOrWhiteSpace(result)) query = query.Where(a => a.Result == result);
+        if (!string.IsNullOrWhiteSpace(entityType)) query = query.Where(a => a.EntityType == entityType);
+        return new AuditViewModel
+        {
+            Q = q, Result = result, EntityType = entityType,
+            EntityTypes = await _db.AuditLogs.AsNoTracking().Select(a => a.EntityType).Distinct().OrderBy(x => x).ToListAsync(),
+            Items = await query.OrderByDescending(a => a.CreatedAt).Take(300).ToListAsync()
+        };
     }
 }

@@ -1,9 +1,7 @@
-using MicroMobility.Web.Data;
 using MicroMobility.Web.ViewModels;
 using MicroMobility.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using MicroMobility.Web.Models;
 
 namespace MicroMobility.Web.Controllers;
@@ -12,16 +10,15 @@ namespace MicroMobility.Web.Controllers;
 [Authorize(Roles = RoleNames.AdminOrOperator)]
 public class OperatorController : AppController
 {
-    private readonly MicroMobilityContext _db;
     private readonly OperatorService _ops;
     private readonly VehicleService _vehicles;
     private readonly StatisticsService _stats;
     private readonly TripService _trips;
     private readonly BookingService _bookings;
 
-    public OperatorController(MicroMobilityContext db, OperatorService ops, VehicleService vehicles, StatisticsService stats,
+    public OperatorController(OperatorService ops, VehicleService vehicles, StatisticsService stats,
         TripService trips, BookingService bookings)
-    { _db = db; _ops = ops; _vehicles = vehicles; _stats = stats; _trips = trips; _bookings = bookings; }
+    { _ops = ops; _vehicles = vehicles; _stats = stats; _trips = trips; _bookings = bookings; }
 
     public async Task<IActionResult> Index()
     {

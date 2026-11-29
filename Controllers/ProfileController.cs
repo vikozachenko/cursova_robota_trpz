@@ -1,9 +1,7 @@
-using MicroMobility.Web.Data;
 using MicroMobility.Web.ViewModels;
 using MicroMobility.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace MicroMobility.Web.Controllers;
 
@@ -12,14 +10,9 @@ namespace MicroMobility.Web.Controllers;
 public class ProfileController : AppController
 {
     private readonly UserService _users;
-    private readonly MicroMobilityContext _db;
-    public ProfileController(UserService users, MicroMobilityContext db) { _users = users; _db = db; }
+    public ProfileController(UserService users) { _users = users; }
 
-    private async Task<ProfileViewModel> LoadAsync()
-    {
-        var u = await _db.Users.AsNoTracking().Include(x => x.Role).FirstAsync(x => x.UserId == CurrentUserId);
-        return new ProfileViewModel { FirstName = u.FirstName, LastName = u.LastName, Phone = u.Phone, Email = u.Email, RoleName = u.Role.RoleName, RegistrationDate = u.RegistrationDate };
-    }
+    private Task<ProfileViewModel> LoadAsync() => _users.GetProfileAsync(CurrentUserId);
 
     public async Task<IActionResult> Index() => View(new ProfilePageViewModel { Profile = await LoadAsync() });
 

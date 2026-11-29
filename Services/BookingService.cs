@@ -162,6 +162,14 @@ public class BookingService
         return count;
     }
 
+    public Task<Booking?> ActiveForUserAsync(long userId)
+    {
+        var now = DateTime.UtcNow;
+        return _db.Bookings.AsNoTracking().Include(b => b.Vehicle).ThenInclude(v => v.VehicleType)
+            .Where(b => b.UserId == userId && b.Status == "active" && b.ExpirationTime > now)
+            .OrderByDescending(b => b.CreationDate).FirstOrDefaultAsync();
+    }
+
     public Task<List<Booking>> ListForUserAsync(long userId) =>
         _db.Bookings.AsNoTracking().Include(b => b.Vehicle).ThenInclude(v => v.VehicleType).Include(b => b.Trip)
             .Where(b => b.UserId == userId).OrderByDescending(b => b.CreationDate).ToListAsync();
