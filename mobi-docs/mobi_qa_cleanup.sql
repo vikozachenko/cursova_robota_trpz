@@ -11,13 +11,15 @@
 --   При @include_tetiana = 1: TRIP 37, BOOKING 56, USER 14 (платежі її поїздки не порахував).
 --   Якщо ваші цифри інші - НЕ ставте COMMIT, спершу з'ясуйте причину.
 --
--- УВАГА: за замовчуванням видаляється ВЕСЬ журнал аудиту від 28.11, зокрема входи демо-акаунтів.
+-- Журнал аудиту: видаляються лише записи тестових користувачів (@audit_from = NULL).
+-- Оновлені очікувані кількості на 29.11 (після раунду 4): PAYMENT 21, TRIP 40, BOOKING 64, MAINTENANCE 35,
+--   VEHICLE 22, USER 29, TARIFF 15, ZONE 13, VEHICLE_TYPE 2. Залишиться: users 19, vehicles 24, tariffs 3, zones 5, types 3.
 
 SET NAMES utf8mb4;
 USE `micromobility_sharing_v2`;
 
 SET @include_tetiana := 0;              -- 1 = видалити також tetiana.test@demo.mobility.test
-SET @audit_from := '2026-11-28 00:00:00'; -- увесь журнал аудиту від цієї дати (NULL = лише записи тестових користувачів)
+SET @audit_from := NULL;                 -- NULL = лише записи тестових користувачів (рішення власниці 29.11); дата = увесь журнал від неї
 SET @old_safe := @@SQL_SAFE_UPDATES;
 SET SQL_SAFE_UPDATES = 0;
 
