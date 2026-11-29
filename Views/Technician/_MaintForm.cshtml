@@ -17,7 +17,7 @@
     <div class="field"><label asp-for="Form.WorkDescription"></label><textarea asp-for="Form.WorkDescription" rows="3" maxlength="2000"></textarea></div>
     <div class="field"><label asp-for="Form.Result"></label><input asp-for="Form.Result" maxlength="255" /></div>
     <h3 style="margin:20px 0 6px;font-size:16px">Стан транспорту після робіт</h3>
-    <p class="tiny muted" style="margin-bottom:12px">Застосовується при статусі «Завершено» (UC-20). Транспорт із несправним станом не може стати «доступним».</p>
+    <p class="tiny muted" style="margin-bottom:12px">Заповнюйте лише разом зі статусом «Завершено» (UC-20), інакше запис не збережеться. Транспорт із несправним станом не може стати «доступним».</p>
     <div class="form-grid">
         <div class="field"><label asp-for="Form.NewVehicleStatus"></label><select asp-for="Form.NewVehicleStatus" asp-items='Ui.Items("vehicle", new[] { "available", "unavailable", "maintenance" })'><option value="">— автоматично —</option></select></div>
         <div class="field"><label asp-for="Form.NewCondition"></label><select asp-for="Form.NewCondition" asp-items='Ui.Items("cond", St.Condition)'><option value="">— без змін —</option></select></div>
