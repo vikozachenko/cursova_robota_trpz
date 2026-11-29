@@ -32,8 +32,19 @@
         </div>
     }
 </div>
+@{
+    // Карта бере ті самі (вже перевірені) фільтри, що й список: хибні значення сюди не потрапляють.
+    var f = Model.Filter;
+    var mapQuery = QueryString.Create(new Dictionary<string, string?>
+    {
+        ["TypeId"] = f.TypeId?.ToString(), ["Status"] = f.Status, ["Condition"] = f.Condition, ["Q"] = f.Q,
+        ["MinBattery"] = f.MinBattery?.ToString(),
+        ["Lat"] = f.Lat?.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        ["Lon"] = f.Lon?.ToString(System.Globalization.CultureInfo.InvariantCulture)
+    }.Where(p => !string.IsNullOrEmpty(p.Value)));
+}
 @section Scripts {
 <script>
-  Mobi.vehicleMap({ el: 'map', url: '/api/vehicles' + location.search, onSelect: Mobi.showVehicle });
+  Mobi.vehicleMap({ el: 'map', url: '/api/vehicles' + @Json.Serialize(mapQuery.ToString()), onSelect: Mobi.showVehicle });
 </script>
 }
