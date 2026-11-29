@@ -63,7 +63,7 @@ window.Mobi = (function () {
       if (v && opts.onSelect) opts.onSelect(v);
     }
     function load() {
-      return fetch(opts.url).then(function (r) { return r.json(); }).then(function (rows) {
+      return fetch(opts.url).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
         data = rows; render();
         if (rows.length) {
           var pts = rows.map(function (v) { return [v.lat, v.lon]; });
