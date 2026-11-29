@@ -200,4 +200,7 @@ section[id]{scroll-margin-top:72px}
 .map-box .leaflet-control-attribution{margin-right:14px}
 
 /* довгі слова без пробілів (імена, номери, назви) переносяться, а не розтягують сторінку */
-.kv dd, .table td, .page-head h1, .card h3{overflow-wrap:anywhere}
+.kv dd, .page-head h1, .card h3{overflow-wrap:anywhere}
+/* M02: у таблицях слова не рвуться посеред; широка таблиця прокручується всередині .table-wrap */
+.table td{overflow-wrap:break-word}
+.table td:first-child, .table td.muted, .table .btn, .table .badge{white-space:nowrap}
