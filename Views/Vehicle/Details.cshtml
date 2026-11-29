@@ -39,8 +39,14 @@
             }
             else if (anon)
             {
-                <a class="btn btn-dark btn-block" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Увійдіть, щоб забронювати</a>
-                @if (Model.BlockReason != null) {<p class="small" style="color:var(--bad)">Зараз бронювання недоступне: @Model.BlockReason</p>}
+                if (Model.BlockReason == null)
+                {
+                    <a class="btn btn-dark btn-block" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Увійдіть, щоб забронювати</a>
+                }
+                else
+                {
+                    <p class="small" style="color:var(--bad)">Зараз бронювання недоступне: @Model.BlockReason</p>
+                }
             }
             else if (User.IsInRole(RoleNames.Administrator))
             {
