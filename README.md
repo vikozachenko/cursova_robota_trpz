@@ -2,7 +2,7 @@
 
 Курсова робота (дисципліна «Теорії розробки ПЗ», КПІ, ІК-42). ASP.NET Core MVC (.NET 10), EF Core + MySQL (Database First), cookie-автентифікація з 4 ролями, Leaflet + OpenStreetMap, інтерфейс українською.
 
-> **Важливо.** Код написано без доступу до .NET SDK, тож **він не компілювався і не запускався** в середовищі автора. Перший крок — `dotnet build`; помилки компіляції (якщо будуть) надішліть — їх легко виправити.
+> Стан на 29.11.2026: проєкт збирається (`dotnet build` без помилок і попереджень), усі 20 завдань UC-01…UC-20 перевірено в запущеному застосунку — див. `mobi-docs/STATUS.md`.
 
 ## Вимоги
 - .NET 10 SDK
@@ -30,7 +30,7 @@
    ```
    Адреса: http://localhost:5080
 
-## Демо-акаунти (після скрипту; пароль `![alt text](image.png)`)
+## Демо-акаунти (пароль — після `sql/set_demo_passwords.sql`)
 | Роль | Email |
 |---|---|
 | Адміністратор | admin@demo.mobility.test |
@@ -53,7 +53,18 @@
 7. **Безпека:** заблокований користувач втрачає доступ одразу; чужі поїздки/платежі недоступні; усі POST захищені antiforgery-токеном.
 
 ## Архітектура
-`Controllers` → `Services` (уся бізнес-логіка, транзакції з `SELECT … FOR UPDATE` для критичних операцій) → `Data/MicroMobilityContext` (сутності вручну за дампом БД). Межі зон (POLYGON) читаються через `ST_AsGeoJSON` і записуються через `ST_GeomFromText`; перевірка «точка в полігоні» — у C#. Час у БД — UTC, на екрані — Europe/Kyiv.
+`Controllers` (тонкі: лише приймають запит і показують сторінку) → `Services` (уся бізнес-логіка, транзакції з `SELECT … FOR UPDATE` для критичних операцій) → `Data/MicroMobilityContext`. Межі зон (POLYGON) читаються через `ST_AsGeoJSON` і записуються через `ST_GeomFromText`; перевірка «точка в полігоні» — у C#. Час у БД — UTC, на екрані — Europe/Kyiv.
+
+| Папка | Що там |
+|---|---|
+| `Controllers` | контролери MVC і `ApiController` (JSON для карти) |
+| `Services` | сервіси бізнес-логіки, `Result`, `Geo`, `Clock`, `SearchText` |
+| `Models` | `Entities` (по одній сутності на файл), `AppSettings`, `RoleNames`, `Statuses`, `Ui` (підписи й формати для сторінок) |
+| `ViewModels` | моделі сторінок і форм, згруповані за розділами |
+| `Policies` | правила для електро- і звичайного транспорту (`ElectricPolicy`, `ManualPolicy`) |
+| `Data` | `MicroMobilityContext` (EF Core) |
+| `Infrastructure` | `StrictNumberBinder` (числа з комою й крапкою) |
+| `Views`, `wwwroot` | сторінки Razor, `site.css`, `map.js`, `site.js` |
 
 ## Обмеження та припущення
 - Платіж **демонстраційний**: реальних платежів немає, дані карток не вводяться й не зберігаються.
