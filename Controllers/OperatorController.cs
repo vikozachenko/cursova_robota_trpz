@@ -42,7 +42,7 @@ public class OperatorController : AppController
     public IActionResult Map() => View();
 
     public async Task<IActionResult> Vehicles([FromQuery] VehicleFilter f) =>
-        View(new VehicleIndexViewModel { Filter = f, Types = await _vehicles.TypesAsync(), Rows = await _vehicles.SearchAsync(f) });
+        View(new VehicleIndexViewModel { Filter = f, Types = await _vehicles.TypesAsync(), Rows = await _vehicles.SearchAsync(CheckFilter(f)) });
 
     public async Task<IActionResult> Bookings(string? status, string? q) =>
         View(new ListViewModel<Models.Entities.Booking> { Status = status, Q = q, Items = await _ops.BookingsAsync(status, q) });

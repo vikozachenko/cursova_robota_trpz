@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Data;
 using MicroMobility.Web.Data;
 using MicroMobility.Web.Models;
@@ -15,8 +16,11 @@ public class VehicleFilter
     public string? Status { get; set; }
     public string? Condition { get; set; }
     public string? Q { get; set; }
+    [Display(Name = "Заряд від, %"), Range(0, 100, ErrorMessage = "Заряд від: ціле число від 0 до 100.")]
     public int? MinBattery { get; set; }
+    [Display(Name = "Широта"), Range(-90.0, 90.0, ErrorMessage = "Широта має бути від −90 до 90.")]
     public double? Lat { get; set; }
+    [Display(Name = "Довгота"), Range(-180.0, 180.0, ErrorMessage = "Довгота має бути від −180 до 180.")]
     public double? Lon { get; set; }
 }
 

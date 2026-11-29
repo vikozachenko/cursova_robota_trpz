@@ -86,7 +86,7 @@ public class AdminController : AppController
 
     // ---------- Vehicles (UC-12) ----------
     public async Task<IActionResult> Vehicles([FromQuery] VehicleFilter f) =>
-        View(new VehicleIndexViewModel { Filter = f, Types = await _vehicles.TypesAsync(), Rows = await _vehicles.SearchAsync(f) });
+        View(new VehicleIndexViewModel { Filter = f, Types = await _vehicles.TypesAsync(), Rows = await _vehicles.SearchAsync(CheckFilter(f)) });
 
     [HttpGet]
     public async Task<IActionResult> VehicleCreate() =>
