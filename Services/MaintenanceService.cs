@@ -54,6 +54,7 @@ public class MaintenanceService
         if (!St.Maint.Contains(m.Status)) return Result<Maintenance>.Fail("Недопустимий статус.");
         if (m.Status is "completed" or "cancelled") return Result<Maintenance>.Fail("Новий запис не можна створити одразу завершеним чи скасованим: створіть його як «заплановано» або «у роботі».");
         if (string.IsNullOrWhiteSpace(m.ProblemDescription)) return Result<Maintenance>.Fail("Опишіть проблему або мету обслуговування.");
+        if (AfterWorkError(m) is { } afterErr) return Result<Maintenance>.Fail(afterErr);
 
         await using var tx = await _db.Database.BeginTransactionAsync();
         var v = await BookingService.LockVehicleAsync(_db, m.VehicleId ?? 0);
@@ -96,6 +97,7 @@ public class MaintenanceService
         var rec = await _db.Maintenances.FirstOrDefaultAsync(x => x.MaintenanceId == m.MaintenanceId);
         if (rec == null) return Result.Fail("Запис не знайдено.");
         if (rec.Status is "completed" or "cancelled") return Result.Fail("Завершений або скасований запис змінювати не можна.");
+        if (AfterWorkError(m) is { } afterErr) return Result.Fail(afterErr);
 
         await using var tx = await _db.Database.BeginTransactionAsync();
         var v = await BookingService.LockVehicleAsync(_db, rec.VehicleId);
@@ -162,6 +164,15 @@ public class MaintenanceService
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
         return Result.Success();
+    }
+
+    /// <summary>M10: стан, заряд і статус «після робіт» застосовуються лише під час завершення — інакше чесно про це кажемо.</summary>
+    private static string? AfterWorkError(MaintenanceFormViewModel m)
+    {
+        bool filled = !string.IsNullOrEmpty(m.NewCondition) || m.NewBattery.HasValue || !string.IsNullOrEmpty(m.NewVehicleStatus);
+        return filled && m.Status != "completed"
+            ? "Стан, заряд і статус транспорту після робіт застосовуються лише разом зі статусом «Завершено». Очистіть ці поля або завершіть запис."
+            : null;
     }
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
