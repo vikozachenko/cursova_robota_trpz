@@ -32,9 +32,10 @@ public class VehicleService
     private readonly MicroMobilityContext _db;
     private readonly AuditService _audit;
     private readonly AppSettings _cfg;
+    private readonly ZoneService _zones;
 
-    public VehicleService(MicroMobilityContext db, AuditService audit, IOptions<AppSettings> cfg)
-    { _db = db; _audit = audit; _cfg = cfg.Value; }
+    public VehicleService(MicroMobilityContext db, AuditService audit, IOptions<AppSettings> cfg, ZoneService zones)
+    { _db = db; _audit = audit; _cfg = cfg.Value; _zones = zones; }
 
     public int LowBatteryThreshold => _cfg.LowBatteryThreshold;
 
@@ -81,6 +82,15 @@ public class VehicleService
         if (reason != null) return reason;
         if (v.Latitude == null || v.Longitude == null) return "У транспорту немає відомих координат.";
         return null;
+    }
+
+    /// <summary>Повна причина, чому транспорт зараз не можна забронювати: статус, стан, заряд і зона. null — можна.</summary>
+    public async Task<string?> BookingNoteAsync(Vehicle v)
+    {
+        var why = BookingBlockReason(v);
+        if (why != null) return why;
+        var start = await _zones.ResolveStartAsync((double)v.Latitude!.Value, (double)v.Longitude!.Value);
+        return start.Ok ? null : start.Error;
     }
 
     /// <summary>Чи придатний транспорт для старту поїздки: стан, заряд, координати (статус не перевіряється — він «reserved» за бронюванням).</summary>

@@ -12,3 +12,4 @@ secrets.json
 # резервні копії бази
 *_backup*.sql
 *.dump
+.claude/
